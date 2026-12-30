@@ -14,12 +14,58 @@
   <link rel="stylesheet" href="./campus.css">
   <link rel="stylesheet" href="./workspace.css">
   <link rel="stylesheet" href="./studio.css">
+  <link rel="modulepreload" href="./admin-config.js">
+  <link rel="modulepreload" href="./firebase-config.js">
+  <link rel="modulepreload" href="./modules/account.js">
+  <link rel="modulepreload" href="./modules/admissions.js">
+  <link rel="modulepreload" href="./modules/app.js">
+  <link rel="modulepreload" href="./modules/calendar.js">
+  <link rel="modulepreload" href="./modules/campus.js">
+  <link rel="modulepreload" href="./modules/catalog.js">
+  <link rel="modulepreload" href="./modules/chat.js">
+  <link rel="modulepreload" href="./modules/core.js">
+  <link rel="modulepreload" href="./modules/data.js">
+  <link rel="modulepreload" href="./modules/desk.js">
+  <link rel="modulepreload" href="./modules/effects.js">
+  <link rel="modulepreload" href="./modules/firebase.js">
+  <link rel="modulepreload" href="./modules/language.js">
+  <link rel="modulepreload" href="./modules/studio.js">
+  <link rel="modulepreload" href="./modules/threads.js">
+  <link rel="modulepreload" href="./vendor/firebase/firebase-app.js">
+  <link rel="modulepreload" href="./vendor/firebase/firebase-auth.js">
+  <link rel="modulepreload" href="./vendor/firebase/firebase-firestore.js">
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
-  <div id="root"><div class="splash"><strong>HC Club</strong><p>Opening campus…</p><p class="file-help">To start the website, open <b>Open-HC-Club.command</b> in the main folder.</p></div></div>
+  <div id="root"><div class="splash"><strong>HC Club</strong><p id="startup" role="status">Opening campus…</p>
+    <button type="button" class="btn primary" id="retry" hidden>Try again</button>
+    <noscript>Enable JavaScript to open HC Club.</noscript></div></div>
   <dialog id="overlay"></dialog>
   <div id="toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="./modules/app.js"></script>
+  <script>
+    (() => {
+      const status = document.getElementById('startup');
+      const retry = document.getElementById('retry');
+      if (location.protocol === 'file:') {
+        status.textContent = 'Open HC Club through a local web server or visit the published website.';
+        return;
+      }
+      retry.onclick = () => location.reload();
+      function offerRetry(message) {
+        if (!status.isConnected) return;
+        status.textContent = message;
+        retry.hidden = false;
+      }
+      let loaded = false;
+      const timer = setTimeout(() => offerRetry(loaded
+        ? 'Connecting to your account is taking longer than usual. You can wait or try again.'
+        : 'HC Club is still downloading. You can wait or try again.'), 12000);
+      import('./modules/app.js').then(() => { loaded = true; }).catch(error => {
+        clearTimeout(timer);
+        console.error(error);
+        offerRetry('HC Club couldn’t start. Check your connection and try again.');
+      });
+    })();
+  </script>
 </body>
 </html>
