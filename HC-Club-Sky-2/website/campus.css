@@ -1,0 +1,130 @@
+.wrap-max{width:min(89%,1390px);margin-inline:auto}
+.public-header{position:sticky;top:0;background:color-mix(in srgb,var(--base) 94%,transparent);border-bottom:1px solid #7b7dab21;backdrop-filter:blur(18px);z-index:12}
+.header-in,.header-actions,.public-header nav,.directory-top,footer{display:flex;align-items:center}
+.header-in{height:75px;gap:clamp(35px,5vw,86px)}
+.brand{flex:none;font-size:24px;font-weight:700;letter-spacing:-.06em;gap:10px}
+.brand:hover{color:inherit}
+.brand img{width:38px;height:38px;object-fit:contain}
+.public-header nav{height:100%;gap:clamp(22px,3vw,46px)}
+.nav-link{font-size:14px;color:var(--muted);gap:9px;font-weight:600}
+.nav-link:is(:hover,.selected){color:var(--ink)}
+.public-header .nav-link{height:100%;position:relative;font-size:15px}
+.public-header .nav-link.selected::after{content:'';position:absolute;height:3px;border-radius:5px;bottom:0;width:100%;background:var(--gold)}
+.public-header .selected>.icon{color:var(--gold)}
+[data-theme=day] .public-header .selected>.icon{color:var(--accent)}
+.header-actions{margin-left:auto;gap:24px;font-size:14px;font-weight:700}
+.header-actions .gold{border-radius:24px;padding-inline:23px}
+.header-actions .ico{margin-right:1px}
+.hero{overflow:hidden;position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(458px,39vw,694px);background:#0a1956;color:#fff}
+.sky{position:absolute;inset:0;z-index:-3;background-image:url('./assets/campus.webp');background-size:cover;background-position:50% 23%}
+.hero::before,.hero::after{position:absolute;inset:0;content:'';pointer-events:none}
+.hero::before{background:linear-gradient(90deg,#09133f99,#11185138 38%,transparent 59%);z-index:-2}
+.hero::after{background:linear-gradient(0deg,var(--base),transparent 16%);z-index:-1}
+.intro{isolation:isolate;padding:40px 0 56px}
+.intro h1{font-size:clamp(81px,7.18vw,134px);letter-spacing:-.062em;line-height:.96;font-weight:700;text-wrap:nowrap}
+.intro em{font:italic 700 1.03em/.96 Fraunces,serif;color:#ffdd7d;letter-spacing:-.04em}
+.intro p{margin-top:23px;color:#e6ebff;font-size:clamp(17px,1.32vw,22px);letter-spacing:-.01em;max-width:min(38ch,39vw);line-height:1.5;text-wrap:pretty}
+.hero-actions{gap:13px;margin-top:28px}
+.hero-actions .btn{min-height:49px;border-radius:26px;padding-inline:24px;font-size:15px;gap:14px}
+.hero-actions .gold{box-shadow:0 5px 24px #16103330}
+.stars{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.stars::before,.stars::after{content:'';position:absolute;width:12px;height:12px;background:#ffecb4;clip-path:polygon(50% 0%,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0% 50%,40% 40%);top:17%;left:34%;animation:twinkle 4.8s ease-in-out infinite alternate}
+.stars::after{top:55%;left:37%;width:8px;height:8px;animation-delay:-2s}
+@keyframes twinkle{from{opacity:.25;scale:.5}to{opacity:1;scale:1.25}}
+.directory{padding:30px 0 65px}
+.explore-page .directory{padding:0}
+.directory-top{justify-content:space-between;gap:20px}
+.directory-top h2{font-size:clamp(27px,2.55vw,39px);letter-spacing:-.051em}
+.directory-top .searchbox{width:clamp(240px,22vw,330px);background:var(--card);border-radius:13px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin:21px 0 24px}
+.filters button{padding:8px 17px;color:var(--muted);font-size:14px;line-height:1.3;border-radius:25px;background:var(--card);border:1px solid var(--line);font-weight:600;flex:none}
+.filters button:hover{color:var(--ink);background:var(--hover)}
+.filters .active,.filters .active:hover{background:var(--act);border-color:var(--act);color:var(--onact)}
+.club-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.desk .club-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.club-card{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;overflow:hidden;transition:transform .22s,border-color .22s}
+.club-card:hover{color:var(--ink);transform:translateY(-4px);border-color:var(--accent)}
+.card-image{position:relative;display:block;width:100%;aspect-ratio:2.04;overflow:hidden}
+.card-image>.art{position:absolute;inset:0;transition:transform .35s}
+.club-card:hover .art{transform:scale(1.055)}
+.card-state{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:4px;color:white;background:#10152cdb;padding:4px 9px;border-radius:15px;font-size:12px;font-weight:bold}
+.card-body{display:block;width:100%;padding:17px 18px 21px}
+.card-meta,.card-meta>span,.card-name{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.card-meta{font-size:12px;font-weight:bold;color:var(--accent);margin-bottom:7px}
+.card-meta>span{font-weight:400;color:var(--muted)}
+.card-name{font-size:clamp(19px,1.45vw,23px);line-height:1.21;font-weight:700;letter-spacing:-.035em;align-items:flex-start}
+.card-name>.icon{margin-top:2px;color:var(--sub)}
+.zh{font-size:12px;color:var(--muted);display:block;margin-top:3px}
+.card-copy{display:block;font-size:14px;color:var(--muted);margin-top:10px}
+.overview-art{aspect-ratio:2.2;border-radius:13px;margin-bottom:14px}
+.modal-body .meta{margin-bottom:7px}
+footer{gap:24px;justify-content:space-between;border-top:1px solid var(--line);padding:28px 0 38px}
+footer .row{font-size:14px;color:var(--muted);gap:22px}
+footer .brand{font-size:18px}footer .brand img{width:28px}
+@media(max-width:1130px){
+  .club-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .desk .club-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .header-in{gap:32px}.header-actions{gap:15px}
+  .public-header nav{gap:22px}
+  .hero{min-height:440px}.intro h1{font-size:72px}.intro p{font-size:16px}
+  .sky{background-position:55% center}
+}
+@media(max-width:920px){
+  .wrap-max{width:92%}
+  .public-header nav .icon{display:none}
+  .header-in{gap:24px}
+  .header-in .brand{font-size:22px}.brand img{width:32px}
+  .intro h1{font-size:65px}
+  .intro p{max-width:40vw}
+  .hero{min-height:400px}
+  .hero-actions .btn{min-height:44px;padding-inline:17px;font-size:14px}
+  .sky{background-position:60% center}
+  .club-grid{gap:15px}
+}
+@media(max-width:760px){
+  .public-header nav{gap:16px}
+  .header-in,.header-actions{gap:15px}
+  .header-in{height:65px}
+  .public-header .nav-link,.header-actions{font-size:13px}
+  .header-actions .gold{padding-inline:15px;min-height:37px}
+  .public-header .ico{display:none}
+  .intro h1{font-size:55px}
+  .intro p{font-size:15px;max-width:43vw;margin-top:15px}
+  .intro{padding:38px 0 48px}
+  .hero-actions{gap:8px;margin-top:21px}
+  .hero-actions .btn{font-size:13px;padding-inline:14px}
+  .club-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .directory-top h2{font-size:27px}
+}
+@media(max-width:610px){
+  .wrap-max{width:90%}
+  .public-header nav{order:3;height:39px;width:100%;gap:26px}
+  .public-header nav .icon{display:inline;width:16px}
+  .public-header .nav-link{gap:6px}
+  .public-header .ico{display:inline-flex}
+  .header-in{height:auto;flex-wrap:wrap;padding-top:10px;row-gap:5px}
+  .header-actions{gap:11px}
+  .header-in .brand{gap:6px;font-size:21px}
+  .hero{align-items:flex-end;min-height:0;background:#10183c}
+  .intro{padding:clamp(205px,54vw,278px) 0 35px}
+  .sky{bottom:auto;height:clamp(250px,68vw,350px);background-size:auto 100%;background-position:90% center;mask-image:linear-gradient(#000 79%,transparent)}
+  .hero::before{background:linear-gradient(0deg,#0d142e 10%,transparent 61%)}
+  .hero::after{background:linear-gradient(0deg,var(--base),transparent 7%)}
+  .intro h1{font-size:clamp(50px,12vw,70px);letter-spacing:-.055em}
+  .intro h1 br{display:block}
+  .intro em{margin-left:0;white-space:nowrap}
+  .intro p{max-width:36ch;font-size:16px;margin-top:12px}
+  .intro h1{text-wrap:wrap}
+  .directory{padding-top:16px}
+  .directory-top{align-items:flex-start;flex-direction:column;gap:13px}
+  .directory-top .searchbox{width:100%}
+  .filters{gap:7px;overflow:auto;scrollbar-width:none;flex-wrap:nowrap;margin:14px 0 17px}
+  .filters button{font-size:13px;padding:8px 13px}
+  .card-body{padding:12px}.card-name{font-size:16px}.card-name .icon{width:15px}.card-copy{display:none}
+  .card-image{aspect-ratio:1.63}.card-image>.art{background-size:274% 310%}
+  .card-image>.art:is(.tile0,.tile2,.tile4){background-position-x:11%}
+  .card-image>.art:is(.tile1,.tile3,.tile5){background-position-x:89%}
+  .club-grid{gap:12px}
+  footer{flex-wrap:wrap;gap:14px}footer .row{gap:15px}
+}
+@media(max-width:365px){.header-actions .ico{display:none}.public-header nav{gap:15px}.desk .club-grid,.club-grid{grid-template-columns:1fr}}
