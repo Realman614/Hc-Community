@@ -13,12 +13,12 @@
   <link rel="stylesheet" href="./base.css">
   <link rel="stylesheet" href="./campus.css">
   <link rel="stylesheet" href="./workspace.css">
-  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./studio.css?v=moon1">
   <link rel="modulepreload" href="./admin-config.js">
   <link rel="modulepreload" href="./firebase-config.js">
   <link rel="modulepreload" href="./modules/account.js">
   <link rel="modulepreload" href="./modules/admissions.js">
-  <link rel="modulepreload" href="./modules/app.js">
+  <link rel="modulepreload" href="./modules/app.js?v=moon1">
   <link rel="modulepreload" href="./modules/calendar.js">
   <link rel="modulepreload" href="./modules/campus.js">
   <link rel="modulepreload" href="./modules/catalog.js">
@@ -29,7 +29,7 @@
   <link rel="modulepreload" href="./modules/effects.js">
   <link rel="modulepreload" href="./modules/firebase.js">
   <link rel="modulepreload" href="./modules/language.js">
-  <link rel="modulepreload" href="./modules/studio.js">
+  <link rel="modulepreload" href="./modules/studio.js?v=moon1">
   <link rel="modulepreload" href="./modules/threads.js">
   <link rel="modulepreload" href="./vendor/firebase/firebase-app.js">
   <link rel="modulepreload" href="./vendor/firebase/firebase-auth.js">
@@ -60,7 +60,7 @@
       const timer = setTimeout(() => offerRetry(loaded
         ? 'Connecting to your account is taking longer than usual. You can wait or try again.'
         : 'HC Club is still downloading. You can wait or try again.'), 12000);
-      import('./modules/app.js').then(() => { loaded = true; }).catch(error => {
+      import('./modules/app.js?v=moon1').then(() => { loaded = true; }).catch(error => {
         clearTimeout(timer);
         console.error(error);
         offerRetry('HC Club couldn’t start. Check your connection and try again.');
@@ -69,3 +69,4 @@
   </script>
 </body>
 </html>
+

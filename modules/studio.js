@@ -2,55 +2,227 @@ import {T,lang} from './language.js';
 import {oneDay} from './catalog.js';
 import {items,collections,itemFor,dummy,burst,badge} from './effects.js';
 import {identityCard} from './account.js';
-import {$,state,inputs,copyText,icon,action,ico,link,avatar,display,orbs,heading,h,show,empty,actions,forms,submit,commit,toast,close,ask} from './core.js';
+import {$,state,inputs,copyText,icon,action,ico,avatar,display,orbs,h,show,actions,commit,toast,ask} from './core.js';
 
-const tabs=['Featured','Avatar decorations','Profile effects','Nameplates','Profile frames','Display names','My items'];
-const glyphs=['Sparkles','CircleUserRound','WandSparkles','Ticket','Layers','AtSign','Shirt'];
-const position=[-1,1,0,0,2,3,-1];
+const categories=['Avatar decorations','Profile effects','Nameplates','Profile frames','Display names','Sets'];
+const slots=[1,0,0,2,3,-1];
+const palette=['#549fff','#ff803e','#38ded4','#ff81b4','#79d973','#b189ff'];
+const colors=['Blue','Orange','Aqua','Pink','Green','Purple'];
+const themes=['Space','Adventure','Ocean','Floral','Nature','Fantasy'];
 const equipped=i=>state.me?.look[i.slot]===i.id;
 const owned=i=>state.me?.owned.includes(i.id);
 const preview=(i,mine=state.me||dummy)=>({...mine,look:mine.look.map((id,index)=>i.slot===index?i.id:id)});
 const price=i=>equipped(i)?`<span class="worn">${icon('Check',14)} Equipped</span>`:owned(i)?'<span class="accent">Owned</span>':orbs(i.price);
 const displayTitle=(i,tab)=>tab===2?i.benefit.replace(' effect',''):i.title;
-function sample(i,tab){
+const pieces=n=>items.filter(i=>i.idx===n);
+const goods=categories.flatMap((type,k)=> (k===5?collections.map((title,idx)=>({idx,title:title+' set',id:'set-'+idx,slot:-1})):items.filter(i=>i.slot===slots[k])).map(i=>({
+  ...i,type,k,title:displayTitle(i,k+1),key:k===1?'fx-'+i.id:i.id
+})));
+const byKey=key=>goods.find(i=>i.key===key);
+const favoriteKey=()=> 'hc-shop-hearts-'+(state.me?.id||'guest');
+function initial(view='featured'){
+  let hearts=[];
+  try{hearts=JSON.parse(localStorage.getItem(favoriteKey())||'[]').filter(byKey)}catch{}
+  return {view,hearts,query:'',sort:'For you',types:[],colors:[],themes:[],affordable:false,unowned:false,filters:matchMedia('(min-width:960px)').matches};
+}
+function art(i){
   const person=preview(i,dummy);
-  if(i.slot===1)return avatar(person,'xl');
-  if(tab===2)return `<span class="mini-profile plate-${i.id}">${avatar(person,'lg')}${burst(i.id)}</span>`;
+  if(i.slot===-1){
+    const [plate,decor,frame]=pieces(i.idx);
+    return `<span class="look-stack"><span class="swatch skin-${frame.id} frame-${frame.id}">${badge(frame.id)}${avatar(dummy)}<b></b><b></b></span>
+      <span class="look-band plate-${plate.id}"></span>${avatar(preview(decor,dummy),'xl')}</span>`;
+  }
+  if(i.slot===1)return avatar(person,'xl')+(state.me?`<span class="on-you">${avatar(preview(i),'xl')}</span>`:'');
+  if(i.k===1)return `<span class="effect-demo plate-${i.id}">${avatar(person,'lg')}${burst(i.id)}</span>`;
   if(i.slot===0)return `<span class="shop-strip nameplate plate-${i.id}">${avatar(person,'sm')}${display(person)}</span>`;
-  if(i.slot===2)return `<span class="mini-profile wallpaper skin-${i.id} frame-${i.id}">${badge(i.id)}${avatar(person,'lg')}</span>`;
-  return `<span class="sample-type">${display({...person,name:state.me?.name||'HC Club'})}</span>`;
+  if(i.slot===2)return `<span class="swatch skin-${i.id} frame-${i.id}">${badge(i.id)}${avatar(person,'lg')}<b></b><b></b></span>`;
+  return `<span class="letter-demo">${display({...person,name:state.me?.name||'Sky'})}</span>`;
 }
-function tile(i,tab){
-  return `<button class="shop-tile tone${i.idx}" data-act="inspect" data-id="${i.id}" data-tab="${tab}">
-    <span class="merch">${sample(i,tab)}<span class="try">${icon('Eye',16)} Try on</span></span>
-    <span class="item-caption"><span><strong>${displayTitle(i,tab)}</strong><small>${tab===2?i.name+' nameplate':i.benefit}</small></span>${price(i)}</span></button>`;
+function tile(i){
+  const set=i.slot===-1,liked=state.studio.hearts.includes(i.key);
+  const cta=set?'View set':owned(i)?'Try on':state.me&&state.me.balance>=i.price?'Buy for '+orbs(i.price):'Try on';
+  return `<article class="merch-card tone${i.idx} kind-${i.k}">
+    <button type="button" class="merch-open" data-act="${set?'collection':'inspect'}" data-index="${set?i.idx:''}" data-id="${i.id}" data-tab="${i.k+1}" aria-label="${i.title} · ${i.type}${set?'':', '+i.price+' Orbs'}">
+      <span class="merch-art" aria-hidden="true">${art(i)}</span>
+      <span class="merch-label"><strong>${i.title}</strong><span class="merch-cost">${set?'4 pieces · Sold separately':price(i)}</span>
+      <span class="merch-cta">${cta}</span></span>
+    </button>
+    <button type="button" data-act="heartItem" data-key="${i.key}" aria-pressed="${liked}" aria-label="Favorite ${i.title}" class="heart-item">${icon('Heart',17)}</button>
+    ${ico('shareMerch','Share '+i.title,'Link2',{key:i.key},'send-look')}
+  </article>`;
 }
-function shelves(tab){
-  if(tab===0)return `<section class="stack">
-    <div class="between"><h2>Avatar decorations</h2>${action('aisle','See all','ArrowRight','btn quiet small',{tab:1})}</div>
-    <div class="goods">${items.filter(i=>i.slot===1).map(i=>tile(i,1)).join('')}</div>
-    <h2>Matching collections</h2><div class="goods">${collections.map((title,idx)=>{
-      const p={...dummy,look:items.filter(i=>i.idx===idx).map(i=>i.id)};
-      return `<button class="shop-tile tone${idx}" data-act="collection" data-index="${idx}"><span class="merch plate-${p.look[0]}">${avatar(p,'xl')}${burst(p.look[0])}</span><span class="item-caption"><span><strong>${title}</strong><small>4 coordinated pieces</small></span>${icon('ArrowUpRight')}</span></button>`;
-    }).join('')}</div></section>`;
-  const offers=tab===6?items.filter(owned):items.filter(i=>i.slot===position[tab]);
-  return `<section class="stack"><div class="between"><h2>${tabs[tab]}</h2>${tab===6&&state.me?action('profile','View profile','Eye','btn mild small',{id:state.me.id}):''}</div>
-    <div class="goods">${offers.map(i=>tile(i,tab)).join('')||empty('Shirt',state.me?'Your collection is empty':'Log in to see your collection','',state.me?action('aisle','Explore items','Sparkles','btn primary',{tab:0}):action('login','Log in','','btn primary'))}</div></section>`;
+function rail(keys){
+  return `<div class="merch-rail">${ico('slideGoods','Previous items','ChevronLeft',{dir:-1},'prev-goods')}
+    <div class="merch-track">${keys.map(key=>tile(byKey(key))).join('')}</div>
+    ${ico('slideGoods','More items','ChevronRight',{dir:1},'next-goods')}</div>`;
+}
+const browseBtn=(label,k='')=>action('browseGoods',label,'','market-btn',{kind:k});
+function sorting(shuffle=false){
+  return `<div class="market-sort"><label for="shop-sort">Sort by</label><select id="shop-sort">${['For you','Price: low to high','Price: high to low','Name A–Z','Shuffled'].map(s=>`<option ${state.studio.sort===s?'selected':''}>${s}</option>`).join('')}</select>
+  ${shuffle?action('shuffleGoods','Shuffle','Dices','market-btn'):''}</div>`;
+}
+function sortGoods(list){
+  const {sort,order}=state.studio;
+  if(sort==='Shuffled'&&order)return list.sort((a,b)=>order.indexOf(a.key)-order.indexOf(b.key));
+  if(sort.startsWith('Price'))return list.sort((a,b)=>a.slot===-1||b.slot===-1?Number(a.slot===-1)-Number(b.slot===-1):(a.price-b.price)*(sort.includes('low to')?1:-1));
+  if(sort==='Name A–Z')return list.sort((a,b)=>a.title.localeCompare(b.title));
+  return list;
+}
+function featured(){
+  return `<section class="moon-promo"><div class="market-width"><div><div class="moon-kicker">✦　HC CLUB ORIGINALS</div><h1>Moonlight</h1></div>
+    ${action('collection','Shop the collection','','moon-link',{index:5})}</div></section>
+    <div class="market-width featured-goods">
+    ${rail(['set-5','iris','fx-sunset','dots','sunset','serif'])}
+    <section><div class="market-row"><h2>Avatar decorations</h2>${browseBtn('Shop all decorations',0)}</div>
+    ${rail(['cobalt','mulberry','ember','lagoon','jade','iris'])}</section>
+    <section><div class="market-row"><h2>Find your style</h2>${sorting(true)}</div>
+    <div class="merch-grid" id="style-grid">${styles()}</div></section>
+    <div class="market-end">${browseBtn('Shop all')}</div></div>`;
+}
+function styles(){
+  const curated=['fx-night-atlas','set-3','aurora','jade','ripple','fx-paper-peaks','set-2','night-atlas','ember','set-4','fx-rally-court','blueprint','tidal-relay','mulberry','set-0','fx-aurora'];
+  return sortGoods(curated.map(byKey)).map(tile).join('');
+}
+function filters(){
+  const s=state.studio;
+  const checks=(group,values)=>values.map((name,j)=>`<label><input type="checkbox" data-group="${group}" value="${j}" ${s[group].includes(j)?'checked':''}>${name}</label>`).join('');
+  return `<aside class="market-filter"><div class="market-row"><h3>Filters</h3>${action('clearGoods','Reset')}</div>
+    <h4>Item type</h4>${checks('types',categories)}
+    ${state.me?`<h4>Show only</h4><label><input type="checkbox" data-flag="affordable" ${s.affordable?'checked':''}>Within my balance</label>
+    <label><input type="checkbox" data-flag="unowned" ${s.unowned?'checked':''}>Unowned</label>`:''}
+    <h4>Color</h4><div class="color-options">${colors.map((name,j)=>`<button data-act="filterGoods" data-group="colors" data-n="${j}" aria-pressed="${s.colors.includes(j)}" style="--paint:${palette[j]}" title="${name}" aria-label="${name}"></button>`).join('')}</div>
+    <h4>Theme</h4><div class="theme-options">${themes.map((name,j)=>`<button data-act="filterGoods" data-group="themes" data-n="${j}" aria-pressed="${s.themes.includes(j)}">${icon(['Rocket','Compass','Sun','Sparkles','CloudSun','MoonStar'][j],14)}${name}</button>`).join('')}</div></aside>`;
+}
+function results(){
+  const s=state.studio;
+  let list=goods.filter(i=>{
+    if(s.view==='favorites'&&!s.hearts.includes(i.key))return false;
+    if(s.view==='mine'&&(i.slot<0||!owned(i)))return false;
+    if(s.view==='orbs'&&(i.slot<0||i.k===1))return false;
+    if(s.types.length&&!s.types.includes(i.k)||s.colors.length&&!s.colors.includes(i.idx)||s.themes.length&&!s.themes.includes(i.idx))return false;
+    if(s.affordable&&(i.slot<0||state.me?.balance==null||i.price>state.me.balance))return false;
+    if(s.unowned&&(i.slot<0?pieces(i.idx).every(owned):owned(i)))return false;
+    return [i.name,i.title,i.type,i.benefit,colors[i.idx],themes[i.idx],collections[i.idx]].join(' ').toLowerCase().includes(s.query.trim().toLowerCase());
+  });
+  if(!list.length){
+    const note=s.view==='favorites'&&!s.hearts.length?'Tap a heart to save an item in this browser.':s.view==='mine'&&!state.me?'Log in to view your items.':'No matching items';
+    return `<div class="market-empty"><p>${note}</p>${s.view==='mine'&&!state.me?action('login','Log in','','market-btn'):browseBtn('Shop all')}</div>`;
+  }
+  return `<div class="merch-grid">${sortGoods(list).map(tile).join('')}</div>`;
+}
+function storefront(){
+  const s=state.studio,me=state.me;
+  if(s.view==='featured')return featured();
+  if(s.view==='orbs')return `<section class="earn-orbs"><div class="market-width"><div><h1>HC Club Orbs</h1><p>Claim 10 Orbs every 24 hours. Keep every item you buy.</p></div>
+    <div class="wallet">${me?orbs(me.balance)+action('claim','Claim 10 Orbs','Sparkles','market-btn',{reward:1}).replace('<button','<button id="claim-button"'):action('login','Log in to claim','','market-btn')}</div></div></section>
+    <div class="market-width" id="market-results">${results()}</div>`;
+  const title=({mine:'My items',favorites:'Favorites',browse:s.query?'Search results':s.types.length===1?categories[s.types[0]]:'Shop all'})[s.view];
+  return `<div class="market-list ${s.filters?'has-filters':''}"><section><div class="market-row"><h2 id="market-title">${title}</h2>${sorting()}
+    ${action('toggleFilters',s.filters?'Hide filters':'Filters','SlidersHorizontal','market-btn')}</div>
+    <div id="market-results">${results()}</div></section>${s.filters?filters():''}</div>`;
+}
+function shopBar(){
+  const s=state.studio;
+  const nav=(view,label)=>action('marketView',label,'',s.view===view?'current':'',{view});
+  const menu=(title,contents,active=false)=>`<details class="market-menu"><summary class="${active?'current':''}">${title}${icon('ChevronDown',14)}</summary><div>${contents}</div></details>`;
+  return `<nav class="market-bar" aria-label="Orb Shop">
+    <div class="market-tabs">${icon('ShoppingBag',21)}${nav('featured','Featured')}
+    ${menu('Browse',categories.map((c,k)=>browseBtn(c,k)).join('')+browseBtn('Shop all'),s.view==='browse')}
+    ${nav('orbs','Orb Shop')}
+    ${menu('Collections',collections.map((c,n)=>action('collection',`<i style="background:${palette[n]}"></i>${c}`,'','',{index:n})).join(''))}
+    ${nav('mine','My items')}</div>
+    <div class="market-tools"><label class="searchbox">${icon('Search',16)}<input type="search" id="merch-query" aria-label="Search shop" placeholder="Search shop" value="${h(s.query)}"></label>
+    ${ico('marketView','Favorites','Heart',{view:'favorites'},s.view==='favorites'?'loving':'')}
+    ${ico('mix','Style studio','WandSparkles')}
+    ${state.me?action('marketView',orbs(state.me.balance),'','balance-link',{view:'orbs'}):''}</div></nav>`;
 }
 export function shop(){
-  state.studio??={tab:0};
-  const tab=state.studio.tab,me=state.me;
-  return `<div class="page shop-page ${me?'':'wrap-max public-page'}">
-    ${heading('Orb Shop','',action('mix','Style studio','WandSparkles','btn mild')+(me?`<div class="wallet">${orbs(me.balance)}${action('claim','Claim 10 Orbs','Sparkles','btn gold small',{reward:1}).replace('<button','<button id="claim-button"')}</div>`:action('login','Log in to use Orbs','Coins','btn gold')))}
-    <div class="filters shop-tabs">${tabs.map((title,i)=>action('aisle',title,glyphs[i],tab===i?'active':'',{tab:i})).join('')}</div>
-    ${tab===0?`<section class="shop-banner"><div class="constellation"></div>
-      <div class="shop-copy"><div class="eyebrow">${icon('Orbit',17)} Featured collection</div><h1>${lang==='zh-Hans'?'遇见':lang==='es'?'Descubre':'Meet'} <em>Moonlight.</em></h1>
-      <p>Cat ears, a crescent moon and a trail of gold. Try the full look on your profile.</p>${action('collection','Try the collection '+icon('ArrowRight',17),'','btn gold',{index:5})}</div>
-      <div class="hero-pet" aria-hidden="true">${avatar(preview(itemFor('iris'),dummy),'xl')}<i>✦</i><i>✧</i><i>✦</i></div></section>`:''}
-    ${shelves(tab)}
-    <p class="shop-foot">Claim 10 Orbs every 24 hours. Matching effects come with their base items. You keep everything you buy.</p>
-  </div>`;
+  state.studio??=initial();
+  return `<div class="market">${shopBar()}<div id="storefront">${storefront()}</div></div>`;
 }
+function redraw(){
+  $('#storefront').innerHTML=storefront();
+  refreshTimer();
+}
+function switchView(view,kind='',query=''){
+  state.studio=initial(view);
+  if(kind!=='')state.studio.types=[Number(kind)];
+  state.studio.query=query;
+  $('.market-bar').outerHTML=shopBar();
+  redraw();window.scrollTo(0,0);
+}
+actions.marketView=({view})=>switchView(view);
+actions.browseGoods=({kind})=>switchView('browse',kind);
+actions.toggleFilters=()=>{state.studio.filters=!state.studio.filters;redraw()};
+actions.clearGoods=()=>{state.studio=initial('browse');state.studio.filters=true;$('#merch-query').value='';redraw()};
+inputs['merch-query']=el=>{
+  if(state.studio.view!=='browse'){
+    state.studio=initial('browse');
+    document.querySelectorAll('.market-bar .current,.market-bar .loving').forEach(x=>x.classList.remove('current','loving'));
+    $('.market-menu summary').classList.add('current');
+  }
+  state.studio.query=el.value;
+  redraw();
+  window.scrollTo(0,0);
+};
+function updateGoods(){
+  if($('#style-grid'))$('#style-grid').innerHTML=styles();
+  else $('#market-results').innerHTML=results();
+}
+function shuffleGoods(){
+  const s=state.studio;
+  s.sort='Shuffled';s.order=goods.map(i=>i.key);
+  for(let j=s.order.length-1;j>0;j--){
+    const n=Math.floor(Math.random()*(j+1));
+    [s.order[j],s.order[n]]=[s.order[n],s.order[j]];
+  }
+  $('#shop-sort').value=s.sort;updateGoods();
+}
+inputs['shop-sort']=el=>{
+  if(el.value==='Shuffled')return shuffleGoods();
+  state.studio.sort=el.value;updateGoods();
+};
+actions.shuffleGoods=shuffleGoods;
+actions.filterGoods=({group,n},el)=>{
+  const s=state.studio,arr=s[group],index=Number(n);
+  if(arr.includes(index))arr.splice(arr.indexOf(index),1);else arr.push(index);
+  el.setAttribute('aria-pressed',arr.includes(index));updateGoods();
+};
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(!el.closest('.market-filter'))return;
+  const s=state.studio;
+  if(el.dataset.flag)s[el.dataset.flag]=el.checked;
+  else s.types=Array.from(document.querySelectorAll('.market-filter [data-group="types"]:checked'),x=>Number(x.value));
+  $('#market-title').textContent=s.view==='browse'?(s.query?'Search results':s.types.length===1?categories[s.types[0]]:'Shop all'):$('#market-title').textContent;
+  updateGoods();
+});
+document.addEventListener('click',e=>{
+  for(const m of document.querySelectorAll('.market-menu[open]'))if(!m.querySelector('summary').contains(e.target))m.open=false;
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')for(const m of document.querySelectorAll('.market-menu[open]'))m.open=false;
+});
+actions.heartItem=({key})=>{
+  const s=state.studio,liked=!s.hearts.includes(key);
+  s.hearts=liked?[...s.hearts,key]:s.hearts.filter(k=>k!==key);
+  try{localStorage.setItem(favoriteKey(),JSON.stringify(s.hearts))}catch{toast('This browser could not save your favorites.')}
+  if(s.view==='favorites')return updateGoods();
+  document.querySelectorAll('.heart-item').forEach(btn=>{if(btn.dataset.key===key)btn.setAttribute('aria-pressed',liked)});
+};
+actions.shareMerch=({key})=>{
+  const i=byKey(key);
+  const look=i.slot===-1?pieces(i.idx).map(x=>x.id):preview(i,dummy).look;
+  return copyText(location.href.split('#')[0]+'#shop/look/'+look.map(x=>x||'0').join('.'),'Look link copied.');
+};
+actions.slideGoods=({dir},button)=>{
+  const track=button.parentElement.querySelector('.merch-track');
+  const step=track.children[1].offsetLeft-track.children[0].offsetLeft;
+  const max=track.scrollWidth-track.clientWidth;
+  const target=dir>0&&track.scrollLeft>=max-2?0:dir<0&&track.scrollLeft<2?max:track.scrollLeft+Number(dir)*step*2;
+  track.scrollTo({left:target,behavior:document.body.classList.contains('still')||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+};
+
 export function refreshTimer(){
   const button=$('#claim-button'),me=state.me;
   if(!button||!me)return;
@@ -61,13 +233,6 @@ export function refreshTimer(){
   button.innerHTML=left>0?icon('Clock3',16)+(lang==='zh-Hans'?' 距下次 ':lang==='es'?' En ':' Next in ')+Math.floor(secs/3600)+'h '+Math.floor(secs%3600/60)+'m':icon('Sparkles',16)+' '+T('Claim 10 Orbs');
   button.title='One claim every 24 hours';
 }
-actions.aisle=async({tab})=>{
-  state.studio.tab=Number(tab);
-  const x=$('.shop-tabs').scrollLeft;
-  await state.refresh();$('.shop-tabs').scrollLeft=x;
-  $('.shop-tabs .active').scrollIntoView({block:'nearest',inline:'nearest'});
-  window.scrollTo(0,0);
-};
 actions.claim=async()=>{
   await commit('claim',{},'10 Orbs added to your wallet.');
   $('#claim-button')?.closest('.wallet')?.classList.add('rewarded');

@@ -4,7 +4,7 @@ import {shell,discover} from './campus.js';
 import {home,requests,inbox,control} from './desk.js';
 import {conversation,library,friends,refreshMessages,rememberDraft} from './chat.js';
 import {events} from './calendar.js';
-import {shop,refreshTimer} from './studio.js';
+import {shop,refreshTimer} from './studio.js?v=moon1';
 import {showPhase} from './account.js';
 
 let serial=0,dirty=false,pendingRefresh;
@@ -15,7 +15,6 @@ async function render(keep=false) {
   const ticket=++serial;
   const [page,sub]=state.path;
   const currentY=keep?window.scrollY:0;
-  const tabsX=$('.shop-tabs')?.scrollLeft||0;
   const railY=$('.rail-clubs')?.scrollTop||0;
   if(!keep)state.room=null;else if(state.room)rememberDraft();
   const view=await (pages[page]||discover)(sub);
@@ -31,7 +30,7 @@ async function render(keep=false) {
   if(state.room){await refreshMessages({initial:true});if($('#compose-text'))inputs['compose-text']($('#compose-text'));}
   refreshBadges();
   if(page==='control'&&state.me?.role==='owner')inputs.directory($('#directory'));
-  if(page==='shop'){if(!keep&&sub==='look'&&state.path[2])actions.mix({preset:state.path[2]});refreshTimer();if(keep&&$('.shop-tabs'))$('.shop-tabs').scrollLeft=tabsX;}
+  if(page==='shop'){if(!keep&&sub==='look'&&state.path[2])actions.mix({preset:state.path[2]});refreshTimer();}
 }
 async function route(){
   close();
