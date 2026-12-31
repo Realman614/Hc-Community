@@ -4,7 +4,7 @@ import {shell,discover} from './campus.js';
 import {home,requests,inbox,control} from './desk.js';
 import {conversation,library,friends,refreshMessages,rememberDraft} from './chat.js';
 import {events} from './calendar.js';
-import {shop,refreshTimer} from './studio.js?v=moon1';
+import {shop,refreshTimer} from './studio.js?v=orbit2';
 import {showPhase} from './account.js';
 
 let serial=0,dirty=false,pendingRefresh;

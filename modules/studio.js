@@ -1,6 +1,6 @@
 import {T,lang} from './language.js';
 import {oneDay} from './catalog.js';
-import {items,collections,itemFor,dummy,burst,badge} from './effects.js';
+import {items,collections,itemFor,dummy,burst,badge} from './effects.js?v=orbit2';
 import {identityCard} from './account.js';
 import {$,state,inputs,copyText,icon,action,ico,avatar,display,orbs,h,show,actions,commit,toast,ask} from './core.js';
 
@@ -30,13 +30,13 @@ function art(i){
   if(i.slot===-1){
     const [plate,decor,frame]=pieces(i.idx);
     return `<span class="look-stack"><span class="swatch skin-${frame.id} frame-${frame.id}">${badge(frame.id)}${avatar(dummy)}<b></b><b></b></span>
-      <span class="look-band plate-${plate.id}"></span>${avatar(preview(decor,dummy),'xl')}</span>`;
+      <span class="look-band plate-${plate.id}">${avatar(dummy,'sm')}<b></b></span>${avatar(preview(decor,dummy),'xl')}</span>`;
   }
   if(i.slot===1)return avatar(person,'xl')+(state.me?`<span class="on-you">${avatar(preview(i),'xl')}</span>`:'');
-  if(i.k===1)return `<span class="effect-demo plate-${i.id}">${avatar(person,'lg')}${burst(i.id)}</span>`;
-  if(i.slot===0)return `<span class="shop-strip nameplate plate-${i.id}">${avatar(person,'sm')}${display(person)}</span>`;
+  if(i.k===1)return `<span class="effect-demo plate-${i.id}"><span class="profile-shadow">${avatar(person,'lg')}<b></b><b></b></span>${burst(i.id)}</span>`;
+  if(i.slot===0)return `<span class="plate-list"><i></i><span class="shop-strip nameplate plate-${i.id}">${avatar(person,'sm')}<b></b></span><i></i></span>`;
   if(i.slot===2)return `<span class="swatch skin-${i.id} frame-${i.id}">${badge(i.id)}${avatar(person,'lg')}<b></b><b></b></span>`;
-  return `<span class="letter-demo">${display({...person,name:state.me?.name||'Sky'})}</span>`;
+  return `<span class="letter-demo">${display({...person,name:state.me?.name||'Sky',look:['',pieces(i.idx)[1].id,'',i.id]})}</span>`;
 }
 function tile(i){
   const set=i.slot===-1,liked=state.studio.hearts.includes(i.key);
@@ -72,15 +72,15 @@ function featured(){
   return `<section class="moon-promo"><div class="market-width"><div><div class="moon-kicker">✦　HC CLUB ORIGINALS</div><h1>Moonlight</h1></div>
     ${action('collection','Shop the collection','','moon-link',{index:5})}</div></section>
     <div class="market-width featured-goods">
-    ${rail(['set-5','iris','fx-sunset','dots','sunset','serif'])}
+    ${rail(['set-5','set-0','iris','cobalt','fx-sunset','sunset'])}
     <section><div class="market-row"><h2>Avatar decorations</h2>${browseBtn('Shop all decorations',0)}</div>
-    ${rail(['cobalt','mulberry','ember','lagoon','jade','iris'])}</section>
+    ${rail(['mulberry','ember','lagoon','jade','cobalt','iris'])}</section>
     <section><div class="market-row"><h2>Find your style</h2>${sorting(true)}</div>
     <div class="merch-grid" id="style-grid">${styles()}</div></section>
     <div class="market-end">${browseBtn('Shop all')}</div></div>`;
 }
 function styles(){
-  const curated=['fx-night-atlas','set-3','aurora','jade','ripple','fx-paper-peaks','set-2','night-atlas','ember','set-4','fx-rally-court','blueprint','tidal-relay','mulberry','set-0','fx-aurora'];
+  const curated=['fx-rally-court','night-atlas','fx-sunset','ripple','weave','set-2','fx-paper-peaks','aurora','fx-tidal-relay','set-4','fx-night-atlas','blueprint','sunset','set-3','grid','fx-aurora'];
   return sortGoods(curated.map(byKey)).map(tile).join('');
 }
 function filters(){

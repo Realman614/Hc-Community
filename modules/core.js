@@ -1,4 +1,4 @@
-import {charm,mascot} from './effects.js';
+import {charm,mascot} from './effects.js?v=orbit2';
 import {get,post} from './data.js';export {get,post};
 import {clubById,findGood} from './catalog.js';
 

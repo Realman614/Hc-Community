@@ -1,11 +1,11 @@
 import {findGood,goodsList} from './catalog.js';
 const sets=[
  ['Star pilot','Blue hour','Starmap','Flight plan','Typewriter','Shooting stars'],
- ['Blaze','Highlands','Fire trail','Loom','Storybook','Autumn leaves'],
+ ['Blaze','Highlands','Fire trail','Loom','Storybook','Ember rush'],
  ['Koi pond','Deep dive','Koi lantern','Courtside','Varsity','Bubbles'],
- ['Sakura','Match point','Cherry bloom','Ripples','Scoreline','Confetti'],
+ ['Sakura','Match point','Cherry bloom','Ripples','Scoreline','Petal drift'],
  ['Sprout','Afterglow','Sprout','Stargazer','Quick sketch','Fireflies'],
- ['Moon kitten','Golden hour','Moon kitten','Night light','Classic','Sun glitter']
+ ['Moon kitten','Golden hour','Moon kitten','Night light','Classic','Gravity well']
 ];
 export const collections=['Starship','Wildfire','Summer tide','Blossom','Woodland','Moonlight'];
 export const items=goodsList.map((good,i)=>{
@@ -18,14 +18,18 @@ export const items=goodsList.map((good,i)=>{
 export const itemFor=id=>items.find(i=>i.id===id);
 export function charm(id){
   if(findGood(id)?.slot!==1)return '';
-  return `<span class="charm" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="./assets/charms.svg#${id}"/></svg><i></i><i></i></span>`;
+  return `<span class="charm aura-${id}" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="./assets/charms.svg?v=orbit#${id}"/></svg><svg class="charm-motion" viewBox="0 0 120 120"><use href="./assets/charms.svg?v=orbit#${id}-live"/></svg><i></i><i></i></span>`;
 }
 export function burst(plate){
   const item=itemFor(plate);
   if(!item||item.slot!==0)return '';
   return `<span class="burst fx${item.idx}" aria-hidden="true">${Array.from({length:22},(_,i)=>`<i style="--x:${(i*43.32)%104}%;--z:${i%4+4}px;--delay:${i%7*.19}s;--speed:${1.2+(i%5)*.29}s"></i>`).join('')}</span>`;
 }
-export const badge=id=>findGood(id)?.slot===2?`<i class="frame-decor" aria-hidden="true"></i>`:'';
+export function badge(id){
+  const item=itemFor(id);
+  if(item?.slot!==2)return '';
+  return `<i class="frame-decor plate-${items[item.idx].id}" aria-hidden="true"></i>`;
+}
 export const dummy={id:'dipper',name:'Sky',handle:'sky',leads:[],role:'student',balance:null,look:['','','',''],mascot:true};
 export const mascot=`<svg viewBox="0 0 100 100" aria-hidden="true" class="mascot">
 <circle cx="50" cy="50" r="50" fill="#33265f"/><g fill="#ffe4ac" stroke="#2a193a" stroke-width="3" stroke-linejoin="round">

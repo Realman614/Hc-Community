@@ -1,5 +1,5 @@
 import {languages,lang} from './language.js';
-import {burst,badge} from './effects.js';
+import {burst,badge} from './effects.js?v=orbit2';
 import {$,state,h,action,icon,ico,link,avatar,tag,display,banner,orbs,show,close,ask,post,get,commit,forms,actions,inputs,preferences,applyPrefs,copyText,submit,go,date,toast} from './core.js';
 import {clubById} from './catalog.js';
 
