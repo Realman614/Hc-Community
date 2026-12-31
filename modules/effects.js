@@ -39,3 +39,36 @@ export const mascot=`<svg viewBox="0 0 100 100" aria-hidden="true" class="mascot
 <path d="M43 61Q45 67 50 62Q55 67 57 61M48 59H52L50 62Z" fill="none" stroke="#35224f" stroke-linecap="round" stroke-width="2.6"/>
 <g fill="#ffae89"><ellipse cx="26" cy="64" rx="6" ry="3"/><ellipse cx="74" cy="64" rx="6" ry="3"/></g>
 <path d="M47 23L50 14 53 23 61 25 53 28 50 36 47 28 39 25Z" fill="#fff88a" stroke="#da822f" stroke-width="1.3"/></svg>`;
+
+// A paired scene is derived from two equipped items. No extra wallet entry is needed.
+export const scenes=[
+  ['Night express','night-atlas','grid',0,'train city lightning'],
+  ['Redline','paper-peaks','blueprint',1,'sports car racing'],
+  ['Last ronin','paper-peaks','dots',1,'samurai blade red sun'],
+  ['Sky whale','tidal-relay','blueprint',2,'stars clouds whale'],
+  ['Dragonfire','paper-peaks','grid',1,'dragon gold'],
+  ['After the rain','rally-court','courtline',3,'umbrella kitten cat rain'],
+  ['Raven moon','sunset','grid',5,'gothic crow black white'],
+  ['Boo crew','sunset','ripple',5,'ghost heart pink'],
+  ['Northern call','aurora','dots',4,'wolf mountains aurora'],
+  ['Ice gaze','night-atlas','dots',0,'eyes anime ice'],
+  ['Sunset drive','rally-court','blueprint',3,'pixel vaporwave palms retro'],
+  ['Cloud nap','rally-court','dots',3,'rabbit bunny stars'],
+  ['Maple hideout','aurora','weave',1,'red panda autumn'],
+  ['Glow drift','tidal-relay','grid',2,'jellyfish ocean'],
+  ['Paper flight','night-atlas','courtline',0,'paper plane sky clouds'],
+  ['Zero gravity','sunset','blueprint',5,'astronaut planet'],
+  ['Viper','aurora','courtline',4,'snake glitch neon lime'],
+  ['Finish line','rally-court','weave',3,'pink checkered racing'],
+  ['Frostwing','night-atlas','ripple',0,'butterfly ice glass'],
+  ['Heat check','paper-peaks','courtline',1,'basketball sports flames']
+].map(([title,plate,frame,idx,tags],n)=>({
+  title,plate,frame,idx,tags,id:'scene-'+n,parts:[itemFor(plate),itemFor(frame)]
+}));
+export function pairedScene(look){
+  return look?.[0]&&look[2]?scenes.find(s=>s.plate===look[0]&&s.frame===look[2]):undefined;
+}
+export function plateClass(look){
+  const scene=pairedScene(look);
+  return scene?'paired '+scene.id:'plate-'+(look?.[0]||'none');
+}

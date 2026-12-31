@@ -1,4 +1,4 @@
-import {charm,mascot} from './effects.js?v=orbit2';
+import {charm,mascot,plateClass} from './effects.js?v=scenes1';
 import {get,post} from './data.js';export {get,post};
 import {clubById,findGood} from './catalog.js';
 
@@ -58,7 +58,7 @@ export function tag(person,club){
 }
 export const profileButton=(person,club)=>`<button class="inline-name" data-act="profile" data-id="${h(person.id)}">${display(person)} ${tag(person,club)}</button>`;
 export function banner(person){
-  const plate=findGood(person.look?.[0]);return plate?`<span class="cover plate-${plate.id}"></span>`:art('campus','cover');
+  const plate=findGood(person.look?.[0]);return plate?`<span class="cover ${plateClass(person.look)}"></span>`:art('campus','cover');
 }
 export const empty=(glyph,title,description='',controls='')=>`<div class="empty">${icon(glyph,29)}<strong>${h(title)}</strong>${description?`<p>${h(description)}</p>`:''}${controls}</div>`;
 export const heading=(title,subtitle='',actions='')=>`<div class="heading"><div><h1>${title}</h1>${subtitle?`<p>${subtitle}</p>`:''}</div><div class="row wrap">${actions}</div></div>`;

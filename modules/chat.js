@@ -1,3 +1,4 @@
+import {plateClass} from './effects.js?v=scenes1';
 import {lang} from './language.js';
 import {readFile} from './threads.js';
 import {clubs,clubById,reactions} from './catalog.js';
@@ -343,7 +344,7 @@ export async function conversation(id) {
   }else{
     const {members}=await get('members',{club:id});
     content=`<section class="room-page stack"><div class="between"><h2>Participants · ${members.length}</h2>${state.data.backend&&state.data.inbox?.led===id?action('invite','Invite','UserPlus','btn primary',{club:id}):''}</div>
-    <p class="small">People who have posted here, plus your own membership.</p>${members.map(p=>`<div class="person-row nameplate plate-${p.look[0]||'none'}">${avatar(p)}<div class="grow">${profileButton(p,id)}<p>@${h(p.handle)} ${p.duties?' · '+h(p.duties):''}</p></div></div>`).join('')||empty('Users','No members yet')}
+    <p class="small">People who have posted here, plus your own membership.</p>${members.map(p=>`<div class="person-row nameplate ${plateClass(p.look)}">${avatar(p)}<div class="grow">${profileButton(p,id)}<p>@${h(p.handle)} ${p.duties?' · '+h(p.duties):''}</p></div></div>`).join('')||empty('Users','No members yet')}
     ${manager(id)?link('requests','Manage requests','ClipboardList','btn mild'):''}</section>`;
   }
   return `<section class="room">
@@ -366,7 +367,7 @@ export function friends(id){
   const peer=people.find(p=>p.id===id);
   if(peer)initRoom({peer:peer.id});
   else state.room=null;
-  const peopleList=people.map(p=>link('friends/'+p.id,avatar(p,'sm')+'<span class="truncate">'+h(p.name)+'</span>'+count(p.unread),'','choice '+((peer?.id===p.id?'selected ':'')+'nameplate plate-'+(p.look[0]||'none')))).join('');
+  const peopleList=people.map(p=>link('friends/'+p.id,avatar(p,'sm')+'<span class="truncate">'+h(p.name)+'</span>'+count(p.unread),'','choice '+((peer?.id===p.id?'selected ':'')+'nameplate '+plateClass(p.look)))).join('');
   return `<section class="room friends-room ${peer?'dm-open':''}"><aside class="channels">
     <div class="between friend-heading">${link('friends','<h2>Friends</h2>')}${ico('findFriend','Add a friend','UserPlus')}</div>
     ${action('copyCode',state.me.code?'Code · '+state.me.code:'Get my friend code','Copy','btn mild small code-btn')}
@@ -377,7 +378,7 @@ export function friends(id){
       <div class="room-page stack"><div class="between"><h2>Friends</h2>${action('findFriend','Add friend','UserPlus','btn primary')}</div>
       <div class="between panel wrap"><p>Share your code with a classmate.</p>${action('copyCode',state.me.code||'Get my code','Copy','btn mild')}</div>
       <h3>Friends · ${people.length}</h3>
-      ${people.map(p=>`<div class="person-row nameplate plate-${p.look[0]||'none'}">${avatar(p)}<div class="grow">${profileButton(p)}<small>@${h(p.handle)}</small></div>${link('friends/'+p.id,'Message','Send','btn mild small')}</div>`).join('')}
+      ${people.map(p=>`<div class="person-row nameplate ${plateClass(p.look)}">${avatar(p)}<div class="grow">${profileButton(p)}<small>@${h(p.handle)}</small></div>${link('friends/'+p.id,'Message','Send','btn mild small')}</div>`).join('')}
       </div>`}</section></section>`;
 }
 actions.findFriend=()=>show('Add friend',`<form data-form="findFriend"><p>Enter your friend’s four-digit code. Confirm their name and school email before connecting.</p>

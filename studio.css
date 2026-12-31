@@ -287,21 +287,65 @@ dialog.fitting-dialog{width:min(775px,calc(100vw - 24px))}
 @keyframes ear-twitch{0%,58%,72%,100%{transform:none}62%,69%{transform:scale(.97,.87) rotate(-3deg)}65%{transform:scale(1.04,1) rotate(2deg)}}
 @keyframes sprout-wave{0%,100%{rotate:-11deg}50%{rotate:10deg}}
 @keyframes petals{0%,100%{opacity:0;transform:translateY(-7%) rotate(-12deg)}30%,60%{opacity:1}99%{transform:translateY(7%) rotate(15deg)}}
-/* A single 2 × 3 texture serves every size of nameplate, effect and frame. */
-.plate-night-atlas{--sx:1%;--sy:1%;--tone:#6695ff}
-.plate-paper-peaks{--sx:99%;--sy:1%;--tone:#ff672a}
-.plate-tidal-relay{--sx:1%;--sy:50%;--tone:#35b7d4}
-.plate-rally-court{--sx:99%;--sy:50%;--tone:#fd8abb}
-.plate-aurora{--sx:1%;--sy:99%;--tone:#7dec91}
-.plate-sunset{--sx:99%;--sy:99%;--tone:#c180ff}
-.cover[class*="plate-"],.effect-demo,.look-band,.frame-decor,.nameplate:not(.plate-none){
- background-image:url(./assets/profile-scenes.webp);
- background-size:205% 310%;background-position:var(--sx) var(--sy)
+/* The file for each scene has its own native ratio. Always scale both axes together. */
+.plate-night-atlas{--print:url(./assets/scenes/base-0.webp);--tone:#6695ff}
+.plate-paper-peaks{--print:url(./assets/scenes/base-1.webp);--tone:#ff672a}
+.plate-tidal-relay{--print:url(./assets/scenes/base-2.webp);--tone:#35b7d4}
+.plate-rally-court{--print:url(./assets/scenes/base-3.webp);--tone:#fd8abb}
+.plate-aurora{--print:url(./assets/scenes/base-4.webp);--tone:#7dec91}
+.plate-sunset{--print:url(./assets/scenes/base-5.webp);--tone:#c180ff}
+.scene-0{--print:url(./assets/scenes/scene-0.webp)}
+.scene-1{--print:url(./assets/scenes/scene-1.webp)}
+.scene-2{--print:url(./assets/scenes/scene-2.webp)}
+.scene-3{--print:url(./assets/scenes/scene-3.webp)}
+.scene-4{--print:url(./assets/scenes/scene-4.webp)}
+.scene-5{--print:url(./assets/scenes/scene-5.webp)}
+.scene-6{--print:url(./assets/scenes/scene-6.webp)}
+.scene-7{--print:url(./assets/scenes/scene-7.webp)}
+.scene-8{--print:url(./assets/scenes/scene-8.webp)}
+.scene-9{--print:url(./assets/scenes/scene-9.webp)}
+.scene-10{--print:url(./assets/scenes/scene-10.webp)}
+.scene-11{--print:url(./assets/scenes/scene-11.webp)}
+.scene-12{--print:url(./assets/scenes/scene-12.webp)}
+.scene-13{--print:url(./assets/scenes/scene-13.webp)}
+.scene-14{--print:url(./assets/scenes/scene-14.webp)}
+.scene-15{--print:url(./assets/scenes/scene-15.webp)}
+.scene-16{--print:url(./assets/scenes/scene-16.webp)}
+.scene-17{--print:url(./assets/scenes/scene-17.webp)}
+.scene-18{--print:url(./assets/scenes/scene-18.webp)}
+.scene-19{--print:url(./assets/scenes/scene-19.webp)}
+.paired{--tone:#ada6ff}
+.effect-demo,.frame-decor,.scene-print,.paired.cover,.nameplate.paired{
+ background-image:var(--print);background-size:cover;background-position:72% center;background-repeat:no-repeat
 }
-.nameplate:not(.plate-none){background-size:205% 430%}
-.nameplate.plate-night-atlas,.nameplate.plate-paper-peaks{background-position-y:7%}
-.nameplate.plate-aurora,.nameplate.plate-sunset{background-position-y:93%}
-.nameplate:not(.plate-none)::before{background:linear-gradient(95deg,#10111ceb 1%,#13131db8 34%,transparent 72%)}
+.frame-decor{background-position:60% 50%}
+.cover[class*="plate-"],.look-band,.nameplate:not(.plate-none,.paired){
+ background-color:#10111a;
+ background-image:linear-gradient(100deg,#101119 8%,color-mix(in srgb,var(--tone) 16%,#13131c) 83%);
+ background-size:cover;background-position:10% center
+}
+.cover[class*="plate-"],.look-band{position:relative;isolation:isolate;overflow:hidden}
+.cover[class*="plate-"]::before,.look-band::before,.nameplate:not(.plate-none,.paired)::before{
+ content:"";position:absolute;inset:0 0 auto auto;height:100%;width:auto;aspect-ratio:619/410;
+ background:var(--print) right center / contain no-repeat;
+ mask-image:linear-gradient(90deg,transparent,#000 34%);z-index:-1;pointer-events:none
+}
+.nameplate.paired::before{background:linear-gradient(90deg,#10111ce6,#12121da8 28%,transparent 70%)}
+.nameplate:not(.plate-none) .display{filter:drop-shadow(0 1px 2px #11121b)}
+.merch-card.kind-6{background:#141417}
+.kind-6 .merch-art{inset:0;overflow:hidden;display:block}
+.kind-6 .scene-print{position:absolute;inset:0 0 27%;background-position:73% center;mask-image:linear-gradient(black 47%,transparent 100%);transition:scale .35s ease}
+.kind-6 .scene-strip{position:absolute;inset:auto 6% 27%;display:flex;align-items:center;gap:6%;padding:3% 5%;height:18%;border-radius:6px;box-shadow:0 3px 10px #0007}
+.scene-strip .avatar.sm{--size:12cqw}
+.scene-strip b{height:3cqw;width:29%;border-radius:10px;background:#ffffff47}
+.merch-card.kind-6:is(:hover,:focus-within) .merch-art{transform:none}
+.kind-6:is(:hover,:focus-within) .scene-print{scale:1.06}
+.kind-6:is(:hover,:focus-within) .scene-strip{translate:0 -6cqw}
+#scene-label:not(:empty){font-size:14px;color:var(--accent);font-weight:700}
+@container product (max-width:192px){
+ .kind-6 .scene-strip{bottom:31%}
+ .kind-6:is(:hover,:focus-within) .scene-strip{translate:0 -11cqw}
+}
 .nameplate:not(.plate-none)::after{background:linear-gradient(110deg,transparent 37%,var(--tone),transparent 60%);mix-blend-mode:screen;opacity:.48;animation:flash 5s ease-in-out infinite}
 @keyframes flash{0%,23%{transform:translateX(-110%)}70%,100%{transform:translateX(110%)}}
 .fx1 i:nth-child(n){background:linear-gradient(#fffda4,#ff5323);box-shadow:0 0 5px #ff572f;border-radius:100% 0;animation-name:rise;bottom:0;top:auto}

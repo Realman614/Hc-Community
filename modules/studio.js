@@ -1,23 +1,26 @@
 import {T,lang} from './language.js';
 import {oneDay} from './catalog.js';
-import {items,collections,itemFor,dummy,burst,badge} from './effects.js?v=orbit2';
+import {items,collections,itemFor,dummy,burst,badge,scenes,pairedScene,plateClass} from './effects.js?v=scenes1';
 import {identityCard} from './account.js';
 import {$,state,inputs,copyText,icon,action,ico,avatar,display,orbs,h,show,actions,commit,toast,ask} from './core.js';
 
-const categories=['Avatar decorations','Profile effects','Nameplates','Profile frames','Display names','Sets'];
+const categories=['Avatar decorations','Profile effects','Nameplates','Profile frames','Display names','Sets','Scene pairs'];
 const slots=[1,0,0,2,3,-1];
 const palette=['#549fff','#ff803e','#38ded4','#ff81b4','#79d973','#b189ff'];
 const colors=['Blue','Orange','Aqua','Pink','Green','Purple'];
 const themes=['Space','Adventure','Ocean','Floral','Nature','Fantasy'];
-const equipped=i=>state.me?.look[i.slot]===i.id;
-const owned=i=>state.me?.owned.includes(i.id);
+const equipped=i=>i.parts?pairedScene(state.me?.look)?.id===i.id:state.me?.look[i.slot]===i.id;
+const owned=i=>i.parts?i.parts.every(owned):state.me?.owned.includes(i.id);
+const cost=i=>i.parts?i.parts.reduce((sum,p)=>sum+(owned(p)?0:p.price),0):i.price;
+const sceneLook=(i,person=state.me||dummy)=>[i.plate,person.look[1],i.frame,person.look[3]];
 const preview=(i,mine=state.me||dummy)=>({...mine,look:mine.look.map((id,index)=>i.slot===index?i.id:id)});
-const price=i=>equipped(i)?`<span class="worn">${icon('Check',14)} Equipped</span>`:owned(i)?'<span class="accent">Owned</span>':orbs(i.price);
+const price=i=>equipped(i)?`<span class="worn">${icon('Check',14)} Equipped</span>`:owned(i)?'<span class="accent">Owned</span>':orbs(cost(i));
 const displayTitle=(i,tab)=>tab===2?i.benefit.replace(' effect',''):i.title;
 const pieces=n=>items.filter(i=>i.idx===n);
 const goods=categories.flatMap((type,k)=> (k===5?collections.map((title,idx)=>({idx,title:title+' set',id:'set-'+idx,slot:-1})):items.filter(i=>i.slot===slots[k])).map(i=>({
   ...i,type,k,title:displayTitle(i,k+1),key:k===1?'fx-'+i.id:i.id
 })));
+goods.push(...scenes.map(i=>({...i,k:6,type:categories[6],key:i.id,slot:0})));
 const byKey=key=>goods.find(i=>i.key===key);
 const favoriteKey=()=> 'hc-shop-hearts-'+(state.me?.id||'guest');
 function initial(view='featured'){
@@ -26,6 +29,8 @@ function initial(view='featured'){
   return {view,hearts,query:'',sort:'For you',types:[],colors:[],themes:[],affordable:false,unowned:false,filters:matchMedia('(min-width:960px)').matches};
 }
 function art(i){
+  if(i.parts)return `<span class="scene-print paired ${i.id}"></span>
+    <span class="scene-strip nameplate paired ${i.id}">${avatar(dummy,'sm')}<b></b></span>`;
   const person=preview(i,dummy);
   if(i.slot===-1){
     const [plate,decor,frame]=pieces(i.idx);
@@ -40,9 +45,9 @@ function art(i){
 }
 function tile(i){
   const set=i.slot===-1,liked=state.studio.hearts.includes(i.key);
-  const cta=set?'View set':owned(i)?'Try on':state.me&&state.me.balance>=i.price?'Buy for '+orbs(i.price):'Try on';
+  const cta=i.parts?'Try pair':set?'View set':owned(i)?'Try on':state.me&&state.me.balance>=i.price?'Buy for '+orbs(i.price):'Try on';
   return `<article class="merch-card tone${i.idx} kind-${i.k}">
-    <button type="button" class="merch-open" data-act="${set?'collection':'inspect'}" data-index="${set?i.idx:''}" data-id="${i.id}" data-tab="${i.k+1}" aria-label="${i.title} · ${i.type}${set?'':', '+i.price+' Orbs'}">
+    <button type="button" class="merch-open" data-act="${i.parts?'scenePreview':set?'collection':'inspect'}" data-index="${set?i.idx:''}" data-id="${i.id}" data-tab="${i.k+1}" aria-label="${i.title} · ${i.type}${set?'':', '+cost(i)+' Orbs'}">
       <span class="merch-art" aria-hidden="true">${art(i)}</span>
       <span class="merch-label"><strong>${i.title}</strong><span class="merch-cost">${set?'4 pieces · Sold separately':price(i)}</span>
       <span class="merch-cta">${cta}</span></span>
@@ -64,7 +69,7 @@ function sorting(shuffle=false){
 function sortGoods(list){
   const {sort,order}=state.studio;
   if(sort==='Shuffled'&&order)return list.sort((a,b)=>order.indexOf(a.key)-order.indexOf(b.key));
-  if(sort.startsWith('Price'))return list.sort((a,b)=>a.slot===-1||b.slot===-1?Number(a.slot===-1)-Number(b.slot===-1):(a.price-b.price)*(sort.includes('low to')?1:-1));
+  if(sort.startsWith('Price'))return list.sort((a,b)=>a.slot===-1||b.slot===-1?Number(a.slot===-1)-Number(b.slot===-1):(cost(a)-cost(b))*(sort.includes('low to')?1:-1));
   if(sort==='Name A–Z')return list.sort((a,b)=>a.title.localeCompare(b.title));
   return list;
 }
@@ -73,6 +78,8 @@ function featured(){
     ${action('collection','Shop the collection','','moon-link',{index:5})}</div></section>
     <div class="market-width featured-goods">
     ${rail(['set-5','set-0','iris','cobalt','fx-sunset','sunset'])}
+    <section><div class="market-row"><h2>New nameplates</h2>${browseBtn('See all 20',6)}</div>
+      ${rail([0,7,2,12,18,5,19,4].map(n=>'scene-'+n))}</section>
     <section><div class="market-row"><h2>Avatar decorations</h2>${browseBtn('Shop all decorations',0)}</div>
     ${rail(['mulberry','ember','lagoon','jade','cobalt','iris'])}</section>
     <section><div class="market-row"><h2>Find your style</h2>${sorting(true)}</div>
@@ -99,10 +106,10 @@ function results(){
     if(s.view==='favorites'&&!s.hearts.includes(i.key))return false;
     if(s.view==='mine'&&(i.slot<0||!owned(i)))return false;
     if(s.view==='orbs'&&(i.slot<0||i.k===1))return false;
-    if(s.types.length&&!s.types.includes(i.k)||s.colors.length&&!s.colors.includes(i.idx)||s.themes.length&&!s.themes.includes(i.idx))return false;
-    if(s.affordable&&(i.slot<0||state.me?.balance==null||i.price>state.me.balance))return false;
+    if(s.types.length&&!s.types.includes(i.k)&&!(i.parts&&s.types.includes(2))||s.colors.length&&!s.colors.includes(i.idx)||s.themes.length&&!s.themes.includes(i.idx))return false;
+    if(s.affordable&&(i.slot<0||state.me?.balance==null||cost(i)>state.me.balance))return false;
     if(s.unowned&&(i.slot<0?pieces(i.idx).every(owned):owned(i)))return false;
-    return [i.name,i.title,i.type,i.benefit,colors[i.idx],themes[i.idx],collections[i.idx]].join(' ').toLowerCase().includes(s.query.trim().toLowerCase());
+    return [i.name,i.title,i.type,i.tags,i.parts?"nameplates":"",i.benefit,colors[i.idx],themes[i.idx],collections[i.idx]].join(' ').toLowerCase().includes(s.query.trim().toLowerCase());
   });
   if(!list.length){
     const note=s.view==='favorites'&&!s.hearts.length?'Tap a heart to save an item in this browser.':s.view==='mine'&&!state.me?'Log in to view your items.':'No matching items';
@@ -136,7 +143,12 @@ function shopBar(){
     ${ico('mix','Style studio','WandSparkles')}
     ${state.me?action('marketView',orbs(state.me.balance),'','balance-link',{view:'orbs'}):''}</div></nav>`;
 }
-export function shop(){
+export function shop(sub){
+  if(!state.studio&&sub==='scenes'){
+    state.studio=initial('browse');
+    state.studio.types=[6];
+    state.studio.filters=false;
+  }
   state.studio??=initial();
   return `<div class="market">${shopBar()}<div id="storefront">${storefront()}</div></div>`;
 }
@@ -145,6 +157,7 @@ function redraw(){
   refreshTimer();
 }
 function switchView(view,kind='',query=''){
+  if(location.hash==='#shop/scenes')history.replaceState(null,'','#shop');
   state.studio=initial(view);
   if(kind!=='')state.studio.types=[Number(kind)];
   state.studio.query=query;
@@ -212,7 +225,7 @@ actions.heartItem=({key})=>{
 };
 actions.shareMerch=({key})=>{
   const i=byKey(key);
-  const look=i.slot===-1?pieces(i.idx).map(x=>x.id):preview(i,dummy).look;
+  const look=i.parts?sceneLook(i,dummy):i.slot===-1?pieces(i.idx).map(x=>x.id):preview(i,dummy).look;
   return copyText(location.href.split('#')[0]+'#shop/look/'+look.map(x=>x||'0').join('.'),'Look link copied.');
 };
 actions.slideGoods=({dir},button)=>{
@@ -240,7 +253,7 @@ actions.claim=async()=>{
 function runway(person){
   return `<div class="runway wallpaper skin-${person.look[2]}">
     ${identityCard(person)}
-    <div class="person-row nameplate plate-${person.look[0]||'none'}">${avatar(person,'sm')}${display(person)}<span class="push">${icon('MessageCircle',17)}</span></div>
+    <div class="person-row nameplate ${plateClass(person.look)}">${avatar(person,'sm')}${display(person)}<span class="push">${icon('MessageCircle',17)}</span></div>
     <div class="preview-chat">${avatar(person)}<div>${display(person)}<p>See you after school!</p></div></div>
     </div>`;
 }
@@ -256,6 +269,30 @@ actions.collection=({index})=>{
       ${set.map(i=>action('inspect',`<span class="grow">${i.title}<small>${i.benefit}</small></span>${price(i)}`,'','choice',{id:i.id,index})).join('')}
     ${action('mix','Mix and match','WandSparkles','btn mild',{index:n})}</div></div>`,'wide fitting-dialog');
 };
+actions.scenePreview=({id})=>{
+  const i=byKey(id),me=state.me;
+  if(!i?.parts)return;
+  const person={...(me||dummy),look:sceneLook(i)};
+  const rows=i.parts.map(p=>{
+    const canBuy=me&&!owned(p)&&me.balance>=p.price;
+    const label=`<span class="grow">${p.title}<small>${p.slot===0?'Nameplate':'Profile frame'}</small></span>${canBuy?'Buy ':''}${price(p)}`;
+    return canBuy?action('purchase',label,'','choice',{sku:p.id,index:i.id}):`<div class="choice">${label}</div>`;
+  }).join('');
+  const button=!me?action('login','Log in to use this pair','','btn primary full'):
+    equipped(i)?action('wear','Unequip nameplate','Shirt','btn mild full',{sku:i.plate}):
+    owned(i)?action('equipScene','Equip pair','Shirt','btn primary full',{id}):
+    `<div class="between"><small>Remaining cost</small>${orbs(cost(i))}</div>
+      <p class="small">${me.balance==null?'Wallet unavailable.':me.balance<cost(i)?(cost(i)-me.balance)+' more Orbs needed for both pieces.':'Select a piece above to review its purchase.'}</p>`;
+  show(i.title,`<div class="fitting"><div>${runway(person)}${action('replay','Replay effects','RefreshCw','btn quiet full')}</div>
+    <div class="stack tight"><h3>Nameplate + frame</h3>
+    <p class="small">Wear these two pieces together to reveal this scene. Changing either piece changes the artwork. Each piece is sold separately.</p>
+    ${rows}${button}${action('mix','Try in Style studio','WandSparkles','btn mild full',{preset:person.look.map(x=>x||'0').join('.')})}</div></div>`,'wide fitting-dialog');
+};
+actions.equipScene=({id})=>{
+  const i=byKey(id);
+  if(!i?.parts||!owned(i))return;
+  return ask('Equip '+i.title+'?','This replaces your nameplate and frame. Your avatar decoration and lettering stay the same.','Equip pair',()=>commit('wearSet',{look:sceneLook(i)},'Scene equipped.'));
+};
 actions.inspect=({id,tab,index})=>{
   const item=itemFor(id),me=state.me;
   const inStudio=index==='mix';
@@ -266,6 +303,7 @@ actions.inspect=({id,tab,index})=>{
     enough?action('purchase','Buy for '+orbs(item.price),'','btn gold full',{sku:id,index}):`<p class="notice">${me.balance===null?'Your wallet is unavailable.':(item.price-me.balance)+' more Orbs needed. Check in daily to earn 10.'}</p>`;
   show(displayTitle(item,Number(tab)),`<div class="fitting"><div>${runway(person)}${action('replay','Replay effects','RefreshCw','btn quiet full')}</div>
   <div class="stack"><p class="eyebrow">${collections[item.idx]} collection</p><h3>${item.detail}</h3>
+    ${[0,2].includes(item.slot)&&pairedScene(person.look)?`<p class="notice">With your other pieces, this shows the ${pairedScene(person.look).title} scene.</p>`:''}
     <p>Includes ${item.name} and ${item.slot===0?item.benefit:item.slot===1?item.title+' avatar art':item.slot===2?item.title+' frame':'a matching chat style'}.</p>
     ${me?`<div class="between"><small>Your balance</small>${orbs(me.balance)}</div>`:''}
     ${button}${inStudio?action('mix','Back to studio','ArrowLeft','btn mild full',{resume:1}):action('collection','See the full look','Layers','btn mild full',{index:item.idx})}</div></div>`,'wide fitting-dialog');
@@ -274,7 +312,10 @@ actions.purchase=({sku,index})=>{
   const item=itemFor(sku);
   ask('Buy '+item.title+'?',`Spend ${item.price} Orbs from your HC Club wallet? You’ll have ${(state.me.balance-item.price).toLocaleString()} left.`,'Confirm purchase',async()=>{
     await commit('buy',{sku});
-    if(state.path[0]==='shop')if(index==='mix')actions.mix({resume:1});else actions.inspect({id:sku});
+    if(state.path[0]!=='shop')return;
+    if(byKey(index)?.parts)actions.scenePreview({id:index});
+    else if(index==='mix')actions.mix({resume:1});
+    else actions.inspect({id:sku});
   });
 };
 actions.wear=async({sku})=>{
@@ -301,13 +342,15 @@ actions.mix=({index,preset,resume})=>{
     <section class="stack tight">
       <p class="small">Mix pieces before spending any Orbs.</p>
       ${partNames.map((title,slot)=>`<div class="mix-row"><label for="mix-${slot}">${title}</label>
-        <div class="row"><select id="mix-${slot}"><option value="">None</option>${items.filter(i=>i.slot===slot).map(i=>`<option value="${i.id}" ${mixLook[slot]===i.id?'selected':''}>${h(i.title)} · ${owned(i)?'Owned':i.price+' Orbs'}</option>`).join('')}</select>${ico('piece','Inspect piece','ArrowUpRight',{slot})}</div></div>`).join('')}
-      <div id="studio-cost"></div>
+        <div class="row"><select id="mix-${slot}"><option value="">None</option>${items.filter(i=>i.slot===slot).map(i=>`<option value="${i.id}" ${mixLook[slot]===i.id?'selected':''}>${h(i.title)} · ${owned(i)?'Owned':cost(i)+' Orbs'}</option>`).join('')}</select>${ico('piece','Inspect piece','ArrowUpRight',{slot})}</div></div>`).join('')}
+      <div id="scene-label"></div><div id="studio-cost"></div>
     </section></div>`,'wide fitting-dialog');
   refreshMix();
 };
 function refreshMix(){
   $('#preview-set').innerHTML=runway({...(state.me||dummy),look:mixLook});
+  const scene=pairedScene(mixLook);
+  $('#scene-label').textContent=scene?'Scene pair · '+scene.title:'';
   const missing=mixLook.filter(Boolean).map(itemFor).filter(i=>!owned(i));
   const total=missing.reduce((sum,i)=>sum+i.price,0);
   $('#studio-cost').innerHTML=missing.length?`<div class="between"><small>Unowned pieces · ${missing.length}</small>${orbs(total)}</div>

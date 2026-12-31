@@ -13,23 +13,24 @@
   <link rel="stylesheet" href="./base.css">
   <link rel="stylesheet" href="./campus.css">
   <link rel="stylesheet" href="./workspace.css">
-  <link rel="stylesheet" href="./studio.css?v=orbit2">
+  <link rel="stylesheet" href="./studio.css?v=scenes1">
+  <script type="importmap">{"imports": {"./modules/core.js": "./modules/core.js?v=scenes1", "./modules/chat.js": "./modules/chat.js?v=scenes1", "./modules/account.js": "./modules/account.js?v=scenes1"}}</script>
   <link rel="modulepreload" href="./admin-config.js">
   <link rel="modulepreload" href="./firebase-config.js">
-  <link rel="modulepreload" href="./modules/account.js">
+  <link rel="modulepreload" href="./modules/account.js?v=scenes1">
   <link rel="modulepreload" href="./modules/admissions.js">
-  <link rel="modulepreload" href="./modules/app.js?v=orbit2">
+  <link rel="modulepreload" href="./modules/app.js?v=scenes1">
   <link rel="modulepreload" href="./modules/calendar.js">
   <link rel="modulepreload" href="./modules/campus.js">
   <link rel="modulepreload" href="./modules/catalog.js">
-  <link rel="modulepreload" href="./modules/chat.js">
-  <link rel="modulepreload" href="./modules/core.js">
+  <link rel="modulepreload" href="./modules/chat.js?v=scenes1">
+  <link rel="modulepreload" href="./modules/core.js?v=scenes1">
   <link rel="modulepreload" href="./modules/data.js">
   <link rel="modulepreload" href="./modules/desk.js">
-  <link rel="modulepreload" href="./modules/effects.js?v=orbit2">
+  <link rel="modulepreload" href="./modules/effects.js?v=scenes1">
   <link rel="modulepreload" href="./modules/firebase.js">
   <link rel="modulepreload" href="./modules/language.js">
-  <link rel="modulepreload" href="./modules/studio.js?v=orbit2">
+  <link rel="modulepreload" href="./modules/studio.js?v=scenes1">
   <link rel="modulepreload" href="./modules/threads.js">
   <link rel="modulepreload" href="./vendor/firebase/firebase-app.js">
   <link rel="modulepreload" href="./vendor/firebase/firebase-auth.js">
@@ -60,7 +61,7 @@
       const timer = setTimeout(() => offerRetry(loaded
         ? 'Connecting to your account is taking longer than usual. You can wait or try again.'
         : 'HC Club is still downloading. You can wait or try again.'), 12000);
-      import('./modules/app.js?v=orbit2').then(() => { loaded = true; }).catch(error => {
+      import('./modules/app.js?v=scenes1').then(() => { loaded = true; }).catch(error => {
         clearTimeout(timer);
         console.error(error);
         offerRetry('HC Club couldn’t start. Check your connection and try again.');
