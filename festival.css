@@ -1,0 +1,44 @@
+/* Festival art respects its original 3:1 proportions in every header. */
+.brand img.fest-logo{width:auto;height:46px;aspect-ratio:3;object-fit:contain}
+.rail-brand .brand img.fest-logo{height:44px}
+.mobile-bar .brand img.fest-logo{height:40px}
+.celebrating .fest-sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.celebrating .fest-heading{max-width:100%;line-height:1.08;font-size:inherit;letter-spacing:normal;text-wrap:wrap}
+.fest-trigger{position:relative;display:block;text-align:left;color:#ffe096;max-width:100%;border-radius:16px}
+.fest-trigger:hover{color:#fff0be}
+.fest-trigger:focus-visible{outline:3px solid white;outline-offset:6px}
+.fest-trigger img{display:block;width:100%;height:auto;aspect-ratio:3;filter:drop-shadow(0 5px 10px #11093d77)}
+.fest-trigger:before{content:"";position:absolute;top:10%;left:66.6%;width:13%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(circle,#fff 1%,#fffcd885 14%,#ffac322b 36%,transparent 70%);animation:fest-flare 1.3s ease-in-out 3;z-index:1;pointer-events:none}
+@keyframes fest-flare{0%,100%{scale:.6;opacity:.7}50%{scale:1.3;opacity:1}}
+.fest-wish{display:block;letter-spacing:-.035em;font:italic 700 clamp(34px,3.6vw,64px)/1.13 Fraunces,serif;margin-top:.24em;text-shadow:0 2px 8px #11143688}
+.fest-replay{display:inline-grid;vertical-align:middle;place-items:center;width:1.85em;height:1.85em;margin:-.18em 0 0 .7em;font-size:clamp(16px,1.3vw,22px);border:1px solid #ffe59785;background:#261e5266;border-radius:50%;transition:background .2s,transform .2s}
+.fest-replay svg{width:1.05em;height:1.05em;stroke:currentColor;fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.9}
+.fest-trigger:is(:hover,:focus-visible) .fest-replay{background:#ffdf86;color:#201441;transform:rotate(-12deg)}
+.intro .fest-trigger{width:clamp(358px,37vw,630px)}
+.celebrating .intro p{margin-top:16px}
+.dusk.celebrating{background-position:58% 34%}
+.dusk.celebrating .fest-trigger{max-width:65%}
+.dusk.celebrating .fest-logo{width:clamp(204px,21vw,308px);max-width:100%}
+.dusk.celebrating .fest-wish{font-size:clamp(28px,2.8vw,46px);overflow-wrap:anywhere}
+.dusk.celebrating>p{margin-bottom:10px}
+@media(max-width:920px){
+ .header-in .brand img.fest-logo{height:39px}
+ .intro .fest-trigger{width:41vw}
+}
+@media(max-width:760px){
+ .header-in .brand img.fest-logo{height:36px}
+ .intro .fest-trigger{width:44vw}
+ .intro .fest-wish{font-size:clamp(26px,4.1vw,32px)}
+}
+@media(max-width:610px){
+ .intro .fest-trigger{width:min(88vw,375px)}
+ .intro .fest-wish{font-size:clamp(31px,8vw,41px)}
+ .hero.celebrating .intro{padding-top:clamp(182px,48vw,265px)}
+ .dusk.celebrating .fest-trigger{max-width:100%}
+ .dusk.celebrating .fest-logo{width:55%}
+ .dusk.celebrating .fest-wish{font-size:clamp(23px,6vw,32px)}
+}
+@media(max-width:610px){
+ .dusk.celebrating:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0e173a60,#111644b5 43%,transparent 74%)}
+ .dusk.celebrating .fest-wish{text-shadow:0 2px 5px #0c0e30,0 1px 14px #0c0e30}
+}

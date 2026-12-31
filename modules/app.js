@@ -1,3 +1,4 @@
+import {refreshFestival} from './festival.js?v=midnight1';
 import {directoryId} from './catalog.js';
 import {$,root,modal,state,count,unread,h,action,actions,forms,inputs,go,get,sync,applyPrefs,toast,failure,close} from './core.js';
 import {shell,discover} from './campus.js';
@@ -22,6 +23,7 @@ async function render(keep=false) {
   applyPrefs();
   root.innerHTML=shell();
   $('#content').innerHTML=view;
+  refreshFestival(keep);
   if(!keep)$('#content').classList.add('new-route');
   const selected=$('.channel.selected');
   if(selected&&matchMedia('(max-width:700px)').matches)selected.closest('.channel-scroll').scrollLeft=Math.max(0,selected.offsetLeft-20);
@@ -149,6 +151,7 @@ async function update(){
       fragment.innerHTML=shell();
       const scroll=rail.querySelector('.rail-clubs').scrollTop;
       rail.replaceWith(fragment.content.querySelector('#rail'));
+      refreshFestival(true);
       $('.rail-clubs').scrollTop=scroll;
     }
   }
