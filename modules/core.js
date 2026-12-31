@@ -1,4 +1,4 @@
-import {charm,mascot,plateClass} from './effects.js?v=scenes1';
+import {charm,mascot,plateClass} from './effects.js?v=daylight2';
 import {get,post} from './data.js';export {get,post};
 import {clubById,findGood} from './catalog.js';
 

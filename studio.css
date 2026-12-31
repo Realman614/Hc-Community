@@ -24,8 +24,8 @@ dialog.fitting-dialog{width:min(775px,calc(100vw - 24px))}
 .fitting .choice{font-size:15px;border:1px solid var(--line)}
 /* Cosmetics */
 .avatar{position:relative;isolation:isolate;vertical-align:middle}
-.mascot,.charm svg{width:100%;height:100%}
-.charm{position:absolute;inset:-21%;pointer-events:none;animation:decorate .38s cubic-bezier(.22,1.4,.42,1);z-index:2;filter:drop-shadow(0 1px 1px #11042d54)}
+.mascot{width:100%;height:100%}
+.charm{position:absolute;inset:0;pointer-events:none;animation:decorate .38s cubic-bezier(.22,1.4,.42,1);z-index:2;filter:drop-shadow(0 1px 1px #11042d54)}
 .charm i{position:absolute;top:15%;right:27%;width:10%;height:15%;background:#fffcca;clip-path:polygon(50% 0%,60% 42%,100% 50%,60% 58%,50% 100%,40% 58%,0 50%,40% 42%);animation:glint 3s ease-in-out infinite}
 .charm i+i{left:16%;top:64%;animation-delay:-1.8s}
 .avatar:not(.xl,.lg) .charm i{display:none}
@@ -92,7 +92,7 @@ dialog.fitting-dialog{width:min(775px,calc(100vw - 24px))}
 }
  body:not(.still) #preview-set .identity{animation:arrive .26s}
 
-/* Shop surfaces stay dark to show the cosmetic artwork against a consistent background. */
+/* Midnight shop palette. Daylight follows the same layout. */
 .market{
  color-scheme:dark;--ink:#fafafa;--field:#141417;--line:#343438;--accent:#b8baff;--sub:#aaaab4;--green:#72dfac;
  --panel:#262629;--gap:clamp(16px,1.8vw,34px);--cols:4;--bar-top:76px;
@@ -270,23 +270,25 @@ dialog.fitting-dialog{width:min(775px,calc(100vw - 24px))}
  .market-list.has-filters .market-row{order:-2;margin:0}
  .market-list.has-filters .market-filter .market-row{margin-bottom:8px}
 }
-/* Independent motion layers keep the profile photo still. */
-.charm svg{position:absolute;inset:0;overflow:visible}
-.aura-cobalt svg:first-child{filter:drop-shadow(0 0 calc(var(--size)*.049) #3264ff)}
-.aura-cobalt .charm-motion{animation:spin-veil 4.8s linear infinite;filter:drop-shadow(0 0 3px #83efff)}
-.aura-ember svg:first-child{filter:drop-shadow(0 0 calc(var(--size)*.038) #ff441b9c)}
-.aura-ember .charm-motion{animation:flare 1.7s ease-in-out infinite;transform-origin:center bottom}
-.aura-lagoon .charm-motion{animation:spin-veil 10s linear infinite;rotate:-8deg}
-.aura-iris .charm-motion{animation:ear-twitch 4.5s ease-in-out infinite;transform-origin:50% 40%}
-.aura-jade .charm-motion{animation:sprout-wave 3s ease-in-out infinite;transform-origin:50% 18%}
-.aura-mulberry .charm-motion{animation:petals 4s ease-in-out infinite}
-.aura-iris i,.aura-lagoon i{display:none}
-.avatar:not(.xl,.lg):not(:hover) .charm-motion{animation:none}
-@keyframes spin-veil{to{transform:rotate(1turn)}}
-@keyframes flare{0%,100%{opacity:0;scale:.94 .86}45%{opacity:1}95%{scale:1 1.09}}
-@keyframes ear-twitch{0%,58%,72%,100%{transform:none}62%,69%{transform:scale(.97,.87) rotate(-3deg)}65%{transform:scale(1.04,1) rotate(2deg)}}
-@keyframes sprout-wave{0%,100%{rotate:-11deg}50%{rotate:10deg}}
-@keyframes petals{0%,100%{opacity:0;transform:translateY(-7%) rotate(-12deg)}30%,60%{opacity:1}99%{transform:translateY(7%) rotate(15deg)}}
+/* Each image wraps a circular portrait. The offsets register its transparent opening. */
+.charm::before{content:"";position:absolute;inset:var(--y) auto auto var(--x);width:var(--w);aspect-ratio:var(--ratio);background:var(--art) center/contain no-repeat;transform-origin:var(--pivot,50% 55%)}
+.aura-cobalt{--art:url(./assets/wear/cobalt.webp);--w:148%;--ratio:512/492;--x:-25%;--y:-29%}
+.aura-ember{--art:url(./assets/wear/ember.webp);--w:147%;--ratio:507/492;--x:-24%;--y:-28%}
+.aura-lagoon{--art:url(./assets/wear/lagoon.webp);--w:155%;--ratio:517/492;--x:-27%;--y:-29%}
+.aura-mulberry{--art:url(./assets/wear/mulberry.webp);--w:143%;--ratio:512/532;--x:-23%;--y:-33%}
+.aura-jade{--art:url(./assets/wear/jade.webp);--w:149%;--ratio:507/532;--x:-24%;--y:-38%}
+.aura-iris{--art:url(./assets/wear/iris.webp);--w:151%;--ratio:517/532;--x:-22%;--y:-37%}
+.aura-cobalt i,.aura-ember i,.aura-mulberry i{top:2%;right:1%}
+.aura-cobalt i+i,.aura-ember i+i,.aura-mulberry i+i{top:76%;left:2%}
+.aura-jade i,.aura-iris i,.aura-lagoon i{right:-4%;top:61%}
+.aura-jade i+i,.aura-iris i+i,.aura-lagoon i+i{top:7%;left:4%}
+:is(.avatar.xl,.avatar.lg,.avatar:hover) .charm::before{animation:var(--motion,twinkle) var(--pace,3s) ease-in-out infinite}
+.aura-ember{--pace:1.7s}
+.aura-lagoon{--motion:swim;--pace:6s;--pivot:50% 54%}
+.aura-jade,.aura-iris,.aura-mulberry{--motion:perch;--pace:4.2s}
+@keyframes twinkle{50%{filter:brightness(1.2) saturate(1.14)}}
+@keyframes swim{0%,100%{rotate:-6deg}50%{rotate:7deg}}
+@keyframes perch{0%,65%,100%{rotate:0deg}75%{rotate:-2deg}87%{rotate:1.5deg}}
 /* The file for each scene has its own native ratio. Always scale both axes together. */
 .plate-night-atlas{--print:url(./assets/scenes/base-0.webp);--tone:#6695ff}
 .plate-paper-peaks{--print:url(./assets/scenes/base-1.webp);--tone:#ff672a}
@@ -315,7 +317,7 @@ dialog.fitting-dialog{width:min(775px,calc(100vw - 24px))}
 .scene-18{--print:url(./assets/scenes/scene-18.webp)}
 .scene-19{--print:url(./assets/scenes/scene-19.webp)}
 .paired{--tone:#ada6ff}
-.effect-demo,.frame-decor,.scene-print,.paired.cover,.nameplate.paired{
+.effect-demo,.frame-decor,.paired.cover,.nameplate.paired{
  background-image:var(--print);background-size:cover;background-position:72% center;background-repeat:no-repeat
 }
 .frame-decor{background-position:60% 50%}
@@ -332,20 +334,7 @@ dialog.fitting-dialog{width:min(775px,calc(100vw - 24px))}
 }
 .nameplate.paired::before{background:linear-gradient(90deg,#10111ce6,#12121da8 28%,transparent 70%)}
 .nameplate:not(.plate-none) .display{filter:drop-shadow(0 1px 2px #11121b)}
-.merch-card.kind-6{background:#141417}
-.kind-6 .merch-art{inset:0;overflow:hidden;display:block}
-.kind-6 .scene-print{position:absolute;inset:0 0 27%;background-position:73% center;mask-image:linear-gradient(black 47%,transparent 100%);transition:scale .35s ease}
-.kind-6 .scene-strip{position:absolute;inset:auto 6% 27%;display:flex;align-items:center;gap:6%;padding:3% 5%;height:18%;border-radius:6px;box-shadow:0 3px 10px #0007}
-.scene-strip .avatar.sm{--size:12cqw}
-.scene-strip b{height:3cqw;width:29%;border-radius:10px;background:#ffffff47}
-.merch-card.kind-6:is(:hover,:focus-within) .merch-art{transform:none}
-.kind-6:is(:hover,:focus-within) .scene-print{scale:1.06}
-.kind-6:is(:hover,:focus-within) .scene-strip{translate:0 -6cqw}
 #scene-label:not(:empty){font-size:14px;color:var(--accent);font-weight:700}
-@container product (max-width:192px){
- .kind-6 .scene-strip{bottom:31%}
- .kind-6:is(:hover,:focus-within) .scene-strip{translate:0 -11cqw}
-}
 .nameplate:not(.plate-none)::after{background:linear-gradient(110deg,transparent 37%,var(--tone),transparent 60%);mix-blend-mode:screen;opacity:.48;animation:flash 5s ease-in-out infinite}
 @keyframes flash{0%,23%{transform:translateX(-110%)}70%,100%{transform:translateX(110%)}}
 .fx1 i:nth-child(n){background:linear-gradient(#fffda4,#ff5323);box-shadow:0 0 5px #ff572f;border-radius:100% 0;animation-name:rise;bottom:0;top:auto}
@@ -366,27 +355,32 @@ dialog.fitting-dialog{width:min(775px,calc(100vw - 24px))}
 .merch-card:is(:hover,:focus-within) .merch-art>.avatar:has(.mascot):not(:has(+.on-you)) .mascot>*{display:inline}
 .merch-card:is(:hover,:focus-within) .merch-art>.avatar:has(.mascot):not(:has(+.on-you)) .mascot{width:100%;height:100%;border-radius:50%}
 .merch-card:is(:hover,:focus-within) .merch-art>.avatar:has(.mascot):not(:has(+.on-you)) .mascot g:nth-child(2){fill:#ffe2bd}
-.merch-art>.avatar.xl,.on-you>.avatar.xl{--size:48cqw}
+.merch-art>.avatar.xl,.on-you>.avatar.xl{--size:42cqw}
 .merch-art .swatch{border-radius:9px;width:63%;height:74%;background:#222226;align-items:start;gap:10%;padding:0 7%;box-shadow:0 6px 18px #0005}
 .swatch:before{content:'';position:absolute;inset:0 0 64%;background:#34353b;border-radius:9px 9px 0 0}
 .swatch .avatar.lg,.swatch .avatar{--size:21cqw;box-shadow:0 0 0 3px #222226!important}
 .swatch b{background:#3c3c42}
 .swatch .frame-decor{border-radius:11px;inset:-4cqw;padding:4.5cqw}
 .look-stack .swatch{width:54%;height:74%;right:-13%;top:15%;rotate:-4deg}
-.look-stack>.avatar.xl{--size:34cqw;left:10%;top:13%;transform:none}
-.look-band{position:absolute;bottom:9%;left:-10%;width:71%;height:23%;border-radius:5px;transform:rotate(13deg);display:flex;align-items:center;background-color:#1f1f25;box-shadow:0 4px 12px #0005}
+.look-stack>.avatar.xl{--size:30cqw;left:13%;top:19%;transform:none}
+.look-band{position:absolute;bottom:14%;left:-10%;width:71%;height:21%;border-radius:5px;transform:rotate(13deg);display:flex;align-items:center;background-color:#1f1f25;box-shadow:0 4px 12px #0005}
 .look-band .avatar.sm{--size:12cqw;margin-left:20%}
 .look-band b,.plate-list b,.plate-list i:after,.profile-shadow b{display:block;height:5cqw;background:#ffffff24;width:33%;border-radius:99px}
 .look-band b{height:3cqw;margin-left:6%}
 .kind-5{background:radial-gradient(ellipse at 66% -30%,color-mix(in srgb,var(--a) 45%,#1e1e21),#19191d 68%,#121215)}
-.plate-list{display:grid;align-content:center;gap:5cqw;width:100%}
+.plate-list{display:grid;align-content:center;gap:5cqw;width:94%}
 .plate-list i{display:flex;align-items:center;gap:5cqw;padding-left:6%;opacity:.4}
 .plate-list i:before{content:"";width:14cqw;height:14cqw;background:#38383f;border-radius:50%}
 .plate-list i:after{content:"";height:4cqw}
 .plate-list i:last-child:after{width:52%}
-.plate-list .shop-strip{width:100%;padding:4% 6%;border:0;border-radius:6px;gap:5cqw}
+.plate-list .shop-strip{width:100%;padding:4% 6%;border:0;border-radius:6px;gap:5cqw;box-shadow:none}
 .plate-list .shop-strip .avatar.sm{--size:14cqw}
-.plate-list .shop-strip b{height:4cqw}
+.plate-list .shop-strip b{height:4cqw;background:#ffffff38}
+.plate-list .shop-strip .avatar:after{content:"";position:absolute;right:-4%;bottom:0;width:24%;aspect-ratio:1;border:1cqw solid #1b1b22;border-radius:50%;background:#81828a}
+.plate-list .shop-strip.paired::before{background:linear-gradient(90deg,#111218ed,#17171c9e 36%,transparent 74%)}
+.merch-card:is(.kind-2,.kind-6):is(:hover,:focus-within) .merch-art{transform:translateY(-3%)}
+.merch-card:is(:hover,:focus-within) .shop-strip .mascot{opacity:1}
+.merch-card:is(:hover,:focus-within) .shop-strip .mascot>g:nth-child(2){fill:#f0eff4}
 .effect-demo{bottom:-28%;isolation:isolate}
 .effect-demo:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#121215 2%,#121215ec 17%,transparent 56%);z-index:2}
 .profile-shadow{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:7%;padding:6%;opacity:.42;background:linear-gradient(transparent 30%,#141416bb 30%)}
@@ -409,4 +403,50 @@ dialog.fitting-dialog{width:min(775px,calc(100vw - 24px))}
  .merch-cost{min-height:16px}
  .merch-art{bottom:27%}
  .merch-cta .orb-value,.merch-label .merch-cta{font-size:11px}
+}
+
+/* Daylight uses neutral surfaces, keeping the original art colors in the previews. */
+[data-theme=day] .market{
+ color-scheme:light;--ink:#202127;--field:#f3f4f7;--panel:#ebecef;--line:#d6d9df;
+ --accent:#444bc6;--sub:#60646f;--green:#12714b;background:#f5f6f8
+}
+[data-theme=day] .market-bar{background:#fffffffb;border-color:#dedfe4}
+[data-theme=day] .market-tabs>button,[data-theme=day] .market-menu summary{color:#565966}
+[data-theme=day] .market-tabs :is(.current,button:hover,summary:hover),[data-theme=day] .market-menu[open] summary{color:#191a21}
+[data-theme=day] .market-tabs .current:after,[data-theme=day] .market-menu[open] summary:after{background:#5865f2}
+[data-theme=day] .market-menu>div{background:white;border-color:var(--line);box-shadow:0 7px 25px #1c22361a}
+[data-theme=day] .market :is(.market-btn,.balance-link,.market-tools .ico,.theme-options button,.market-menu button){color:#282a35}
+[data-theme=day] .market :is(.market-btn,.balance-link,.market-tools .ico,.theme-options button,.market-menu button):hover{background:#dedfe7;color:#191b29}
+[data-theme=day] .market :is(.market-end button,.wallet button,.theme-options button[aria-pressed=true]){background:#505be3;color:white}
+[data-theme=day] .market :is(.market-end button,.wallet button,.theme-options button[aria-pressed=true]):hover{background:#404bc8;color:white}
+[data-theme=day] .market .market-tools .loving,[data-theme=day] .market .heart-item:is(:hover,[aria-pressed=true]){color:#cb2354}
+[data-theme=day] .market :focus-visible,[data-theme=day] .color-options button[aria-pressed=true]{outline-color:#525ae4}
+[data-theme=day] .market :is(p,.market-filter label,.market-sort label){color:#515461}
+[data-theme=day] .market-filter{border-color:#dcdee4}
+[data-theme=day] .market-sort select{background:white}
+[data-theme=day] .moon-promo{background-image:linear-gradient(0deg,#f5f6f8,transparent 27%),linear-gradient(90deg,#09072270,transparent 55%),url(./assets/moonlight.webp)}
+[data-theme=day] .earn-orbs{background:linear-gradient(#e5e6ff,#f5f6f8)}
+[data-theme=day] .merch-card{background:linear-gradient(#fdfdfe,#fff);border-color:#e3e4ea}
+[data-theme=day] .merch-card:is(:hover,:focus-within){border-color:#b4b9c6}
+[data-theme=day] .merch-open{color:var(--ink)}
+[data-theme=day] .merch-cost,[data-theme=day] .merch-cost .orb-value{color:#515664}
+.market .merch-cta .orb-value{color:white}
+[data-theme=day] .market :is(.merch-rail>.ico,.heart-item){background:#ffffffed;color:#353945;border:1px solid #dedfe6;box-shadow:0 2px 6px #18183016}
+[data-theme=day] .merch-art .avatar:has(>.mascot):not(.shop-strip *,.look-band *,.swatch *,.profile-shadow *){background:#e4e5eb}
+[data-theme=day] .merch-card:not(:hover,:focus-within) .merch-art>.avatar:has(.mascot) .mascot>g:nth-child(2){fill:#86899a}
+[data-theme=day] .merch-card:not(:hover,:focus-within) .merch-art>.avatar:has(.mascot) .mascot>g:nth-child(4){fill:white}
+[data-theme=day] .merch-card:not(:hover,:focus-within) .merch-art>.avatar:has(.mascot) .mascot>path:nth-child(5){stroke:white}
+[data-theme=day] .merch-art>.avatar,[data-theme=day] .on-you>.avatar,[data-theme=day] .look-stack>.avatar{filter:drop-shadow(0 4px 5px #24243521)}
+[data-theme=day] .plate-list i{opacity:1}
+[data-theme=day] .plate-list i:before,[data-theme=day] .plate-list i:after{background:#eceef2}
+[data-theme=day] .market .letter-demo>.display{color:var(--a);text-shadow:0 1px 12px color-mix(in srgb,var(--a) 14%,transparent)}
+[data-theme=day] .effect-demo:before{background:linear-gradient(0deg,#fff 2%,#fff 24%,transparent 57%)}
+[data-theme=day] .kind-5{background:radial-gradient(ellipse at 60% -15%,color-mix(in srgb,var(--light) 42%,white),white 77%)}
+.merch-card.kind-5:is(:hover,:focus-within) .merch-art{transform:translateY(-5%) scale(.91)}
+.runway .person-row:has(.charm){padding-block:13px}
+.person-row:has(.charm),.preview-chat:has(.charm){gap:15px}
+@container product (max-width:210px){
+ .kind-5 .look-band{bottom:18%}
+ .kind-5 .look-stack>.avatar.xl{--size:27cqw}
+ .merch-card.kind-0:is(:hover,:focus-within) .merch-art{transform:translateY(-3%) scale(.9)}
 }

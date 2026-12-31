@@ -1,16 +1,17 @@
 import {findGood,goodsList} from './catalog.js';
 const sets=[
- ['Star pilot','Blue hour','Starmap','Flight plan','Typewriter','Shooting stars'],
- ['Blaze','Highlands','Fire trail','Loom','Storybook','Ember rush'],
- ['Koi pond','Deep dive','Koi lantern','Courtside','Varsity','Bubbles'],
- ['Sakura','Match point','Cherry bloom','Ripples','Scoreline','Petal drift'],
- ['Sprout','Afterglow','Sprout','Stargazer','Quick sketch','Fireflies'],
- ['Moon kitten','Golden hour','Moon kitten','Night light','Classic','Gravity well']
+ ['Volt headset','Blue hour','Starmap','Flight plan','Typewriter','Shooting stars'],
+ ['Inferno','Highlands','Fire trail','Loom','Storybook','Ember rush'],
+ ['Koi dance','Deep dive','Koi lantern','Courtside','Varsity','Bubbles'],
+ ['Sugar paws','Match point','Cherry bloom','Ripples','Scoreline','Petal drift'],
+ ['Pocket dragon','Afterglow','Sprout','Stargazer','Quick sketch','Fireflies'],
+ ['Moon witch','Golden hour','Moon kitten','Night light','Classic','Gravity well']
 ];
 export const collections=['Starship','Wildfire','Summer tide','Blossom','Woodland','Moonlight'];
 export const items=goodsList.map((good,i)=>{
   const idx=i%6;
-  return {...good,idx,
+  const tags=good.slot===1?['Star pilot headphones lightning blue','Blaze flame devil horns','Koi pond fish water','Sakura pink cat ears bows','Sprout baby dragon leaves','Moon kitten witch hat stars'][idx]:'';
+  return {...good,idx,tags,
     title:[good.name,sets[idx][0],sets[idx][3],sets[idx][4]][good.slot],
     benefit:[sets[idx][5]+' effect',good.name+' name color',good.name+' wallpaper',good.name+' lettering'][good.slot],
     detail:['Animated nameplate and profile entrance','Avatar decoration and matching name color','Profile frame and matching page skin','Display name styling'][good.slot]};
@@ -18,7 +19,7 @@ export const items=goodsList.map((good,i)=>{
 export const itemFor=id=>items.find(i=>i.id===id);
 export function charm(id){
   if(findGood(id)?.slot!==1)return '';
-  return `<span class="charm aura-${id}" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="./assets/charms.svg?v=orbit#${id}"/></svg><svg class="charm-motion" viewBox="0 0 120 120"><use href="./assets/charms.svg?v=orbit#${id}-live"/></svg><i></i><i></i></span>`;
+  return `<span class="charm aura-${id}" aria-hidden="true"><i></i><i></i></span>`;
 }
 export function burst(plate){
   const item=itemFor(plate);

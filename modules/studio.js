@@ -1,6 +1,6 @@
 import {T,lang} from './language.js';
 import {oneDay} from './catalog.js';
-import {items,collections,itemFor,dummy,burst,badge,scenes,pairedScene,plateClass} from './effects.js?v=scenes1';
+import {items,collections,itemFor,dummy,burst,badge,scenes,pairedScene,plateClass} from './effects.js?v=daylight2';
 import {identityCard} from './account.js';
 import {$,state,inputs,copyText,icon,action,ico,avatar,display,orbs,h,show,actions,commit,toast,ask} from './core.js';
 
@@ -29,8 +29,10 @@ function initial(view='featured'){
   return {view,hearts,query:'',sort:'For you',types:[],colors:[],themes:[],affordable:false,unowned:false,filters:matchMedia('(min-width:960px)').matches};
 }
 function art(i){
-  if(i.parts)return `<span class="scene-print paired ${i.id}"></span>
-    <span class="scene-strip nameplate paired ${i.id}">${avatar(dummy,'sm')}<b></b></span>`;
+  if(i.parts||i.k===2){
+    const style=i.parts?'paired '+i.id:'plate-'+i.id;
+    return `<span class="plate-list"><i></i><span class="shop-strip nameplate ${style}">${avatar(dummy,'sm')}<b></b></span><i></i></span>`;
+  }
   const person=preview(i,dummy);
   if(i.slot===-1){
     const [plate,decor,frame]=pieces(i.idx);
@@ -39,13 +41,12 @@ function art(i){
   }
   if(i.slot===1)return avatar(person,'xl')+(state.me?`<span class="on-you">${avatar(preview(i),'xl')}</span>`:'');
   if(i.k===1)return `<span class="effect-demo plate-${i.id}"><span class="profile-shadow">${avatar(person,'lg')}<b></b><b></b></span>${burst(i.id)}</span>`;
-  if(i.slot===0)return `<span class="plate-list"><i></i><span class="shop-strip nameplate plate-${i.id}">${avatar(person,'sm')}<b></b></span><i></i></span>`;
   if(i.slot===2)return `<span class="swatch skin-${i.id} frame-${i.id}">${badge(i.id)}${avatar(person,'lg')}<b></b><b></b></span>`;
   return `<span class="letter-demo">${display({...person,name:state.me?.name||'Sky',look:['',pieces(i.idx)[1].id,'',i.id]})}</span>`;
 }
 function tile(i){
   const set=i.slot===-1,liked=state.studio.hearts.includes(i.key);
-  const cta=i.parts?'Try pair':set?'View set':owned(i)?'Try on':state.me&&state.me.balance>=i.price?'Buy for '+orbs(i.price):'Try on';
+  const cta=i.parts?'Try on':set?'View set':owned(i)?'Try on':state.me&&state.me.balance>=i.price?'Buy for '+orbs(i.price):'Try on';
   return `<article class="merch-card tone${i.idx} kind-${i.k}">
     <button type="button" class="merch-open" data-act="${i.parts?'scenePreview':set?'collection':'inspect'}" data-index="${set?i.idx:''}" data-id="${i.id}" data-tab="${i.k+1}" aria-label="${i.title} · ${i.type}${set?'':', '+cost(i)+' Orbs'}">
       <span class="merch-art" aria-hidden="true">${art(i)}</span>
@@ -144,9 +145,9 @@ function shopBar(){
     ${state.me?action('marketView',orbs(state.me.balance),'','balance-link',{view:'orbs'}):''}</div></nav>`;
 }
 export function shop(sub){
-  if(!state.studio&&sub==='scenes'){
+  if(!state.studio&&['scenes','decorations'].includes(sub)){
     state.studio=initial('browse');
-    state.studio.types=[6];
+    state.studio.types=[sub==='scenes'?6:0];
     state.studio.filters=false;
   }
   state.studio??=initial();
@@ -157,7 +158,7 @@ function redraw(){
   refreshTimer();
 }
 function switchView(view,kind='',query=''){
-  if(location.hash==='#shop/scenes')history.replaceState(null,'','#shop');
+  if(['#shop/scenes','#shop/decorations'].includes(location.hash))history.replaceState(null,'','#shop');
   state.studio=initial(view);
   if(kind!=='')state.studio.types=[Number(kind)];
   state.studio.query=query;

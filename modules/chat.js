@@ -1,4 +1,4 @@
-import {plateClass} from './effects.js?v=scenes1';
+import {plateClass} from './effects.js?v=daylight2';
 import {lang} from './language.js';
 import {readFile} from './threads.js';
 import {clubs,clubById,reactions} from './catalog.js';
