@@ -4,7 +4,7 @@ const schoolDate = new Intl.DateTimeFormat('en-US', {
 });
 // This school's 2027 celebration includes Lunar New Year's Day in Shanghai.
 // Do not repeat February 6 as a fixed lunar holiday in later years.
-const newYear = {key:'new-year',image:'./assets/sheep-year.webp',headline:'./assets/bell-year.webp'};
+const newYear = {key:'new-year',image:'./assets/sheep-year.webp'};
 export function occasion(now = new Date(), preview = '') {
   const {year,month,day} = Object.fromEntries(schoolDate.formatToParts(now).map(p=>[p.type,p.value]));
   const date=year+'-'+month+'-'+day;
@@ -45,60 +45,39 @@ function updateBrand(brand, event){
 
 function showTitle(banner,event,play){
   const title=banner.querySelector('h1');
-  const signedIn=banner.classList.contains('dusk');
-  const name=signedIn?title.querySelector('em')?.textContent.replace(/\.$/,''):'';
   const locale=document.documentElement.lang;
   const wish=event.lunar
     ? (locale==='zh-Hans'?'新春快乐':locale==='es'?'¡Feliz Año Nuevo lunar':'Happy Lunar New Year')
     : locale==='zh-Hans'?event.year+' 元旦快乐':locale==='es'?'¡Feliz '+event.year:'Happy '+event.year;
   const label=still()?'Change firework colors':locale==='zh-Hans'?'重放烟花':locale==='es'?'Ver fuegos artificiales':'Play fireworks';
-  const heading=document.createElement('h1');
-  heading.className='fest-heading';
   const button=document.createElement('button');
   button.type='button';
   button.className='fest-trigger';
-  const image=new Image(1200,600);
-  image.className='fest-title-art';
-  image.alt='Life after the bell.';
-  image.src=event.headline;
-  image.fetchPriority='high';
-  const text=document.createElement('span');
-  text.className='fest-wish';
-  text.textContent=wish+(name?', '+name:'')+'!';
-  const replay=document.createElement('span');
-  replay.className='fest-replay';
-  replay.innerHTML='<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="./assets/icons.svg#PartyPopper"/></svg>';
-  text.append(replay);
+  button.textContent=wish+'!';
   button.title=label;
-  button.setAttribute('aria-label',image.alt+' · '+text.textContent+' · '+label);
-  const lettering=document.createElement('span');
-  lettering.className='fest-lettering';
-  lettering.append(image);
-  button.append(lettering,text);
-  heading.append(button);
+  button.setAttribute('aria-label',button.textContent+' · '+label);
+  const star=document.createElement('span');
+  star.className='fest-star';
+  star.setAttribute('aria-hidden','true');
+  button.prepend(star);
+  title.before(button);
   const canvas=document.createElement('canvas');
   canvas.className='fest-sky';
   canvas.setAttribute('aria-hidden','true');
   banner.prepend(canvas);
-  title.hidden=true;
-  title.after(heading);
   banner.classList.add('celebrating');
   const date=banner.querySelector(':scope > p');
   if(date)date.textContent=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Shanghai',weekday:'long',day:'numeric',month:'long'});
-  const fireworks=skyShow(canvas,image,banner);
+  const fireworks=skyShow(canvas,star,banner);
   button.onclick=()=>fireworks.draw(!still(),true);
   const resize=new ResizeObserver(()=>fireworks.draw(false));
   resize.observe(canvas);
-  let disposed=false;
-  image.onerror=()=>{if(!disposed)cleanup()};
   fireworks.draw(play && !still());
   function cleanup(){
-    disposed=true;
     resize.disconnect();
     fireworks.cancel();
     canvas.remove();
-    heading.remove();
-    title.hidden=false;
+    button.remove();
     if(date)date.textContent=new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long'});
     banner.classList.remove('celebrating');
   }
@@ -182,9 +161,9 @@ function skyShow(canvas,logo,banner){
     const phone=w<611&&!signed;
     const points=signed&&w<580?[[.69,.22,.17],[.91,.12,.094],[.49,.105,.08],[.85,.32,.1]]:phone?[[.23,.17,.16],[.64,.095,.089],[.91,.26,.094],[.44,.22,.082]]
       :signed?[[.56,.33,.26],[.87,.54,.30],[.71,.19,.14],[.965,.18,.13]]
-      :[[.57,.205,.172],[.895,.22,.15],[.432,.125,.088],[.686,.12,.09]];
+      :[[.565,.20,.15],[.90,.205,.115],[.447,.105,.06]];
     const box=logo.getBoundingClientRect(), field=canvas.getBoundingClientRect();
-    const sx=box.left-field.left+box.width*.246,sy=box.top-field.top+box.height*.139;
+    const sx=box.left-field.left+box.width*.5,sy=box.top-field.top+box.height*.5;
     const time=ms/1000;
     const scale=phone?w:Math.min(h,w*.5);
     ctx.lineCap='round';
@@ -221,7 +200,7 @@ function skyShow(canvas,logo,banner){
           const a=angle+tau*i/24;
           const len=r*(i%2?.67:.98);
           const dx=len*Math.cos(a),dy=len*Math.sin(a);
-          ctx.globalAlpha=.64*alpha;
+          ctx.globalAlpha=.44*alpha;
           stroke(x+dx*.22,y+dy*.22,x+dx*.81,y+dy*.81,Math.max(.85,r*.016),palette[i%2]);
           if(i%4===0)sparkle(x+dx,y+dy,Math.max(1.6,r*.044),palette[2]);
           else {ctx.fillStyle=palette[1];ctx.fillRect(x+dx-1,y+dy-1,2,2)}
