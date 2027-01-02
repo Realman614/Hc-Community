@@ -72,7 +72,8 @@ form[data-form=login] .text-link{margin-top:-7px;font-size:14px}
 .month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin:12px auto}
 .month-grid span{font-size:12px;font-weight:bold;color:var(--muted)}
 .month-grid button{position:relative;aspect-ratio:1;border-radius:50%;font-size:14px}
-.month-grid .dim{color:var(--sub);opacity:.74}
+.month-grid .dim{color:var(--sub)}
+.month-grid .today.chosen{outline:2px solid var(--onact);outline-offset:-4px}
 .month-grid .today{outline:1px solid var(--accent);outline-offset:-2px}
 .month-grid button:hover{background:var(--hover)}
 .month-grid button.chosen{background:var(--act);color:var(--onact)}

@@ -7,7 +7,7 @@ import {phase,auth,accountError} from './firebase.js';
 const passwordInput=(name,label,autocomplete)=>`<label>${label}<input type="password" name="${name}" required ${autocomplete==='new-password'?'minlength="8" placeholder="At least 8 characters"':''} autocomplete="${autocomplete}"></label>`;
 const fields=(p={})=>`<label>Name<input name="name" required autocomplete="name" value="${h(p.name)}" ${p.name?'readonly':''} minlength="2" maxlength="50"></label>
   <label>Username<input name="handle" value="${h(p.handle)}" autocomplete="username" required maxlength="32"></label>`;
-const email=`<label>School email<input type="email" required name="email" autocomplete="email" autofocus></label>`;
+const email=`<label>School email<input type="email" required name="email" autocomplete="username" autofocus></label>`;
 const exit=()=>action('logout','Use another account','LogOut','btn quiet full');
 export function showPhase(){
   if(phase==='guest'||phase==='member')return false;

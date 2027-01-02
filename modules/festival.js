@@ -2,7 +2,7 @@
 const schoolDate = new Intl.DateTimeFormat('en-US', {
   timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit'
 });
-const newYear = {key:'new-year', days:['12-31','01-01'], image:'./assets/new-year.webp'};
+const newYear = {key:'new-year', days:['12-31','01-01'], image:'./assets/sheep-year.webp'};
 const calendar = [newYear];
 export function occasion(now = new Date(), preview = '') {
   const {year,month,day} = Object.fromEntries(schoolDate.formatToParts(now).map(p=>[p.type,p.value]));
@@ -60,7 +60,7 @@ function showTitle(banner,event,play){
   text.textContent=wish+(name?', '+name:'')+'!';
   const replay=document.createElement('span');
   replay.className='fest-replay';
-  replay.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><use href="./assets/icons.svg#PartyPopper"/></svg>';
+  replay.innerHTML='<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="./assets/icons.svg#PartyPopper"/></svg>';
   text.append(replay);
   button.title=label;
   button.setAttribute('aria-label','HC Club · '+text.textContent+' · '+label);
@@ -174,7 +174,7 @@ function skyShow(canvas,logo,banner){
       :signed?[[.56,.33,.26],[.87,.54,.30],[.71,.19,.14],[.965,.18,.13]]
       :[[.57,.205,.172],[.895,.22,.15],[.432,.125,.088],[.686,.12,.09]];
     const box=logo.getBoundingClientRect(), field=canvas.getBoundingClientRect();
-    const sx=box.left-field.left+box.width*.666,sy=box.top-field.top+box.height*.143;
+    const sx=box.left-field.left+box.width*.662,sy=box.top-field.top+box.height*.171;
     const time=ms/1000;
     const scale=phone?w:Math.min(h,w*.5);
     ctx.lineCap='round';

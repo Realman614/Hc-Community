@@ -46,8 +46,12 @@ export function art(id,cls='') {
 }
 export function avatar(person,size='md') {
   if(!person)return '';
+  const photo=typeof person.photo==='string'&&(
+    (person.photo.length<=65536&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(person.photo))||
+    /^https:\/\/(?:lh[0-9]+\.googleusercontent\.com|firebasestorage\.googleapis\.com)\//i.test(person.photo)
+  )?person.photo:'';
   const initials=String(person.name||person.handle||'HC').trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase();
-  return `<span class="avatar ${size} hue${String(person.id).charCodeAt(0)%6}">${person.mascot?mascot:person.photo?`<img src="${h(person.photo)}" alt="">`:h(person.emoji||initials)}${charm(person.look?.[1])}</span>`;
+  return `<span class="avatar ${size} hue${String(person.id).charCodeAt(0)%6}">${person.mascot?mascot:photo?`<img referrerpolicy="no-referrer" src="${h(photo)}" alt="">`:h(person.emoji||initials)}${charm(person.look?.[1])}</span>`;
 }
 export function display(person,showHandle=false) {
   return `<span class="display ink-${person.look?.[1]||'default'} font-${person.look?.[3]||'plain'}">${h(showHandle?'@'+person.handle:person.name)}</span>`;
@@ -107,7 +111,7 @@ export async function commit(name,payload,message,route){
   if(message)toast(message);
   return result;
 }
-export const actions={},forms={},inputs={};
+export const actions=Object.create(null),forms=Object.create(null),inputs=Object.create(null);
 export function ask(title,description,button,handler,extra='',danger=false){
   show(h(title),`<form data-form="confirm"><p>${h(description)}</p>${extra}<div class="buttons">${action('close','Cancel','','btn quiet')}${submit(button,danger?'danger':'primary')}</div></form>`);
   forms.confirm=handler;
@@ -132,7 +136,7 @@ export function download(url,name){
 export function preferences() {
   try{
     const raw=localStorage.getItem('hcSky.interface');
-    if(raw)return JSON.parse(raw);
+    if(raw){const p=JSON.parse(raw);if(p&&typeof p==='object'&&!Array.isArray(p))return p;}
     const prior=JSON.parse(localStorage.getItem('hc_device_preferences')||'null');
     if(prior)return {theme:prior.theme==='midnight'?'night':'day',compact:prior.compact,badges:prior.notificationBadges};
   }catch{}
@@ -140,9 +144,10 @@ export function preferences() {
 }
 export function applyPrefs(p=preferences()){
   const body=document.body;
-  body.dataset.theme=p.theme==='auto'?(matchMedia('(prefers-color-scheme:light)').matches?'day':'night'):p.theme||'night';
+  body.dataset.theme=p.theme==='auto'?(matchMedia('(prefers-color-scheme:light)').matches?'day':'night'):p.theme==='day'?'day':'night';
   body.classList.toggle('hide-counts',p.badges===false);body.classList.toggle('compact',!!p.compact);body.classList.toggle('still',!!p.still);
   body.dataset.wall=state.me?.look?.[2]||'';
   document.documentElement.style.colorScheme=body.dataset.theme==='day'?'light':'dark';
+  document.documentElement.dataset.theme=body.dataset.theme;
   document.querySelector('meta[name=theme-color]').content=body.dataset.theme==='day'?'#f6f6fd':'#0e1122';
 }

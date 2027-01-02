@@ -450,3 +450,5 @@ dialog.fitting-dialog{width:min(775px,calc(100vw - 24px))}
  .kind-5 .look-stack>.avatar.xl{--size:27cqw}
  .merch-card.kind-0:is(:hover,:focus-within) .merch-art{transform:translateY(-3%) scale(.9)}
 }
+.btn:is(.gold,.primary,.danger) .orb-value{color:inherit}
+.nameplate:not(.plate-none) .btn.mild{color:var(--ink)}

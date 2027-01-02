@@ -15,7 +15,11 @@
 .fest-replay svg{width:1.05em;height:1.05em;stroke:currentColor;fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.9}
 .fest-trigger:is(:hover,:focus-visible) .fest-replay{background:#ffdf86;color:#201441;transform:rotate(-12deg)}
 .intro .fest-trigger{width:clamp(358px,37vw,630px)}
-.celebrating .intro p{margin-top:16px}
+.intro .fest-slogan{display:none}
+.celebrating .intro .fest-slogan{display:block;margin-top:13px;font-size:clamp(23px,2vw,33px);font-weight:700;letter-spacing:-.04em;line-height:1.2;max-width:100%;color:#fff;text-shadow:0 2px 7px #070c35}
+.celebrating .fest-slogan em{color:#ffde87}
+.hero:not(.celebrating) .hero-actions{margin-top:34px}
+.celebrating .fest-replay svg{color:inherit}
 .dusk.celebrating{background-position:58% 34%}
 .dusk.celebrating .fest-trigger{max-width:65%}
 .dusk.celebrating .fest-logo{width:clamp(204px,21vw,308px);max-width:100%}

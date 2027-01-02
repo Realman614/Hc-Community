@@ -1,4 +1,4 @@
-import {refreshFestival} from './festival.js?v=midnight1';
+import {refreshFestival} from './festival.js?v=ram1';
 import {directoryId} from './catalog.js';
 import {$,root,modal,state,count,unread,h,action,actions,forms,inputs,go,get,sync,applyPrefs,toast,failure,close} from './core.js';
 import {shell,discover} from './campus.js';
@@ -10,6 +10,8 @@ import {showPhase} from './account.js';
 
 let serial=0,dirty=false,pendingRefresh;
 matchMedia('(prefers-color-scheme:light)').addEventListener('change',()=>applyPrefs());
+window.addEventListener('storage',e=>{if(e.key==='hcSky.interface'||!e.key)applyPrefs()});
+window.addEventListener('pageshow',()=>applyPrefs());
 const pages={discover,home,events,shop,club:conversation,saved:library,friends,inbox,requests,control};
 
 async function render(keep=false) {
@@ -100,7 +102,7 @@ document.addEventListener('submit',async event=>{
 });
 function onInput(event){
   const el=event.target;
-  if(inputs[el.id])Promise.resolve(inputs[el.id](el)).catch(failure);
+  if(Object.hasOwn(inputs,el.id))Promise.resolve().then(()=>inputs[el.id](el)).catch(failure);
 }
 document.addEventListener('input',onInput);
 document.addEventListener('keydown',event=>{

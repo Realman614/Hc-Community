@@ -3,7 +3,7 @@ import {firebaseConfig} from '../firebase-config.js';
 import {adminConfig} from '../admin-config.js';
 import {initializeApp} from '../vendor/firebase/firebase-app.js';
 import {
-  getAuth,onAuthStateChanged,connectAuthEmulator,createUserWithEmailAndPassword,signInWithEmailAndPassword,
+  initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserSessionPersistence,onAuthStateChanged,connectAuthEmulator,createUserWithEmailAndPassword,signInWithEmailAndPassword,
   sendEmailVerification,sendPasswordResetEmail,reload,signOut,updatePassword,EmailAuthProvider,reauthenticateWithCredential
 } from '../vendor/firebase/firebase-auth.js';
 import {
@@ -13,7 +13,7 @@ import {
 import {clubs,clubById,lookKeys,findGood,isMunName,oneDay,loadClubDirectory} from './catalog.js';
 
 const app=initializeApp(firebaseConfig);
-export const auth=getAuth(app), db=getFirestore(app);
+export const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence,browserSessionPersistence]}), db=getFirestore(app);
 const emulator=adminConfig.emulator===true;
 if(emulator){
   if(!['127.0.0.1','localhost'].includes(location.hostname)||!firebaseConfig.projectId.startsWith('demo-'))throw Error('A local project is required for tests.');
@@ -150,7 +150,7 @@ function person(id,p={},looks={},title={},balance=null){
   return {id,name:p.realName||p.displayName||p.username||'Member',handle:p.username||'',
     joined:millis(p.createdAt),photo:looks.photo||(looks.icon?'':p.photoURL)||'',emoji:looks.icon||'',
     role:id===developerUid?'owner':title.title==='teacher'?'teacher':'student',
-    leads:title.title==='leader'?[title.club]:[],balance,
+    leads:title.title==='leader'?[title.club]:[],balance:Number.isSafeInteger(balance)&&balance>=0?balance:null,
     look:lookKeys.map((key,slot)=>findGood(looks[key])?.slot===slot?looks[key]:'')};
 }
 export async function profile(id,fallback={},force=false){
@@ -325,7 +325,10 @@ export async function fetchState(){
   const me=person(uid,selfDoc,looks||{},title||{},wallet===null?null:wallet?.balance??0);
   active=data.me={...me,email:user.email,code:code?.code,lastClaim:millis(wallet?.claimed),owned:wallet?.owned||[]};
   data.friends=await optional(friendships(uid),[]);
-  for(const row of stats?.docs||[])data.counts[row.id]=row.data().memberCount;
+  for(const row of stats?.docs||[]){
+    const n=row.data().memberCount;
+    if(Number.isSafeInteger(n)&&n>=0)data.counts[row.id]=n;
+  }
   if(custom)loadClubDirectory(custom.docs);
   data.joined=(members?.docs||[]).filter(row=>clubById(row.id)).map(row=>({club:row.id,level:me.leads.includes(row.id)?'leader':'member',job:row.data().clubRole||'Member',duties:row.data().duties||'',owner:row.data().role==='owner'}));
   data.membershipsError=!members;

@@ -1,6 +1,6 @@
 import {plateClass} from './effects.js?v=daylight2';
 import {lang} from './language.js';
-import {readFile} from './threads.js';
+import {readFile,checkFile} from './threads.js';
 import {clubs,clubById,reactions} from './catalog.js';
 import {$,modal,state,h,icon,action,ico,link,attr,avatar,display,tag,art,profileButton,belongs,access,teacher,owner,leads,manager,membership,empty,heading,show,close,ask,toast,forms,inputs,actions,go,get,post,sync,commit,submit,date,clock,fullDate,dayKey,key,download,copyText,searchInput,count,failure} from './core.js';
 import {goals,futureEvents,eventRow} from './calendar.js';
@@ -176,6 +176,7 @@ inputs['chat-file']=el=>{
 };
 function chooseFile(file){
   if(!file)return;
+  checkFile(file.name);
   if(!file.size||file.size>(state.room.query.peer?262144:4194304)||file.name.length>180)throw Error('Choose a file with a name under 180 characters and size up to '+(state.room.query.peer?'256 KB.':'4 MB.'));
   if(state.room.reply)throw Error('Attach a file to a new message.');
   selectedFile=file;sendInfo();

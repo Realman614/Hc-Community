@@ -47,7 +47,7 @@
 .card-image{position:relative;display:block;width:100%;aspect-ratio:2.04;overflow:hidden}
 .card-image>.art{position:absolute;inset:0;transition:transform .35s}
 .club-card:hover .art{transform:scale(1.055)}
-.card-state{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:4px;color:white;background:#10152cdb;padding:4px 9px;border-radius:15px;font-size:12px;font-weight:bold}
+.card-state{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:4px;color:white;background:#191d36;padding:4px 9px;border-radius:15px;font-size:12px;font-weight:bold}
 .card-body{display:block;width:100%;padding:17px 18px 21px}
 .card-meta,.card-meta>span,.card-name{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .card-meta{font-size:12px;font-weight:bold;color:var(--accent);margin-bottom:7px}
@@ -128,3 +128,4 @@ footer .brand{font-size:18px}footer .brand img{width:28px}
   footer{flex-wrap:wrap;gap:14px}footer .row{gap:15px}
 }
 @media(max-width:365px){.header-actions .ico{display:none}.public-header nav{gap:15px}.desk .club-grid,.club-grid{grid-template-columns:1fr}}
+body[data-theme=day] .public-header .nav-link.selected::after{background:var(--act)}

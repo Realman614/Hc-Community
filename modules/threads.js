@@ -166,8 +166,17 @@ export async function participants(club){
   if(snapshot.joined.some(m=>m.club===club&&['member','leader'].includes(m.level)))people[active.id]=active;
   return {members:Object.values(people)};
 }
+// Client guardrails complement the club's own upload permissions.
+export function checkFile(name){
+  if(typeof name!=='string'||!name.trim()||name.length>180||/[\\/\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/u.test(name))
+    throw Error('Choose a file with a simple, readable name.');
+  const normal=name.normalize('NFKC').replace(/[.\s]+$/g,'');
+  if(!normal||/\.(exe|msi|com|bat|cmd|ps1|vbs|wsf|hta|lnk|scr|reg|url|desktop|sh|command|app|pkg|dmg|apk|jar|js|mjs|cjs|html?|xhtml|svgz?|docm|xlsm|pptm)$/i.test(normal))
+    throw Error('This file type is blocked. Share a document, photo, audio file or video instead.');
+}
 function fileBytes(file){return file.arrayBuffer().then(buffer=>Bytes.fromUint8Array(new Uint8Array(buffer)));}
 async function send(b){
+  if(b.file)checkFile(b.file.name);
   const uid=active.id;
   if(b.peer){
     const room=friendRooms.get(b.peer);
@@ -192,10 +201,13 @@ async function send(b){
   batch.set(ref('posts',b.nonce),post);return batch.commit();
 }
 export async function readFile(p){
-  if(p.peer)return new Blob([p.file.toUint8Array()]);
+  checkFile(p?.filename);
+  if(!Number.isSafeInteger(p.bytes)||p.bytes<1||p.bytes>(p.peer?262144:4194304))throw Error('Invalid attachment size.');
+  if(p.peer)return new Blob([p.file.toUint8Array()],{type:'application/octet-stream'});
+  if(!Number.isSafeInteger(p.parts)||p.parts<1||p.parts>8)throw Error('Invalid attachment details.');
   const parts=await Promise.all(Array.from({length:p.parts},(_,i)=>getDoc(ref('posts',p.id,'attachmentParts',String(i)))));
   const bytes=parts.map(part=>part.data()?.data?.toUint8Array());
-  const blob=new Blob(bytes);
+  const blob=new Blob(bytes,{type:'application/octet-stream'});
   if(bytes.some(b=>!b)||blob.size!==p.bytes)throw Error('This file is incomplete.');
   return blob;
 }

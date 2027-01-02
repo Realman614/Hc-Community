@@ -173,7 +173,7 @@ Keep passwords and friend codes private. Ask permission before sharing photos, p
 Post relevant questions and updates. Avoid spam, impersonation and sharing answers to graded work. Club leaders can upload files for their clubs.|请发布相关问题和动态。不要刷屏、冒充他人或分享计分作业答案。社长可以上传本社团文件。|Publica contenido pertinente. No envíes spam, suplantes identidades ni compartas respuestas de tareas evaluadas. Los líderes pueden subir archivos a sus clubes.
 Show a trusted teacher any harmful messages. The school developer can review club messages. Keep private conversations between friends.|遇到有害信息时请向信任的老师求助。学校开发者可查看社团消息。不要外传好友私聊。|Muestra los mensajes dañinos a un profesor. El desarrollador puede revisar los mensajes del club. Mantén privadas las conversaciones entre amigos.`.split('\n').map(row=>{const [key,...t]=row.split('|');return [key,t];}));
 export const languages=[['en','English'],['zh-Hans','简体中文'],['es','Español']];
-export const lang=(()=>{try{return JSON.parse(localStorage.getItem('hcSky.interface')||'{}').lang||localStorage.getItem('hc_ui_language')||'en';}catch{return 'en';}})();
+export const lang=(()=>{try{return JSON.parse(localStorage.getItem('hcSky.interface')||'{}')?.lang||localStorage.getItem('hc_ui_language')||'en';}catch{return 'en';}})();
 export function T(s){
   const v=dictionary.get(s);
   return (lang==='es'?v?.[1]:lang==='zh-Hans'?v?.[0]:null)||s;
