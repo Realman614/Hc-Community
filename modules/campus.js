@@ -65,7 +65,6 @@ export function discover(){
     <div class="sky"></div><div class="stars" aria-hidden="true"></div>
     <div class="wrap-max intro">
       <h1>Life after <br><em>the bell.</em></h1>
-      <p class="fest-slogan">Life after <em>the bell.</em></p>
       <div class="row hero-actions">${action('explore','Explore clubs '+icon('ArrowDown',18),'','btn gold')}${action('signup','Join HC Club', '','btn glass')}</div>
     </div>
   </section><div class="wrap-max">${directory()}</div>`;

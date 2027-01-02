@@ -2,13 +2,15 @@
 const schoolDate = new Intl.DateTimeFormat('en-US', {
   timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit'
 });
-const newYear = {key:'new-year', days:['12-31','01-01'], image:'./assets/sheep-year.webp'};
-const calendar = [newYear];
+// This school's 2027 celebration includes Lunar New Year's Day in Shanghai.
+// Do not repeat February 6 as a fixed lunar holiday in later years.
+const newYear = {key:'new-year',image:'./assets/sheep-year.webp',headline:'./assets/bell-year.webp'};
 export function occasion(now = new Date(), preview = '') {
   const {year,month,day} = Object.fromEntries(schoolDate.formatToParts(now).map(p=>[p.type,p.value]));
-  const festival = calendar.find(f=>preview===f.key || f.days.includes(month+'-'+day));
-  if (!festival) return null;
-  return {...festival,year:Number(year)+(month==='12'?1:0),date:month+'-'+day};
+  const date=year+'-'+month+'-'+day;
+  const inSeason=date>='2026-12-31' && date<='2027-02-06';
+  if (!inSeason && preview!==newYear.key && month+'-'+day!=='12-31' && month+'-'+day!=='01-01') return null;
+  return {...newYear,year:Number(year)+(month==='12'?1:0),date,lunar:date==='2027-02-06'};
 }
 const preview = new URLSearchParams(location.search).get('celebrate');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,14 +48,19 @@ function showTitle(banner,event,play){
   const signedIn=banner.classList.contains('dusk');
   const name=signedIn?title.querySelector('em')?.textContent.replace(/\.$/,''):'';
   const locale=document.documentElement.lang;
-  const wish=locale==='zh-Hans'?event.year+' 元旦快乐':locale==='es'?'¡Feliz '+event.year:'Happy '+event.year;
+  const wish=event.lunar
+    ? (locale==='zh-Hans'?'新春快乐':locale==='es'?'¡Feliz Año Nuevo lunar':'Happy Lunar New Year')
+    : locale==='zh-Hans'?event.year+' 元旦快乐':locale==='es'?'¡Feliz '+event.year:'Happy '+event.year;
   const label=still()?'Change firework colors':locale==='zh-Hans'?'重放烟花':locale==='es'?'Ver fuegos artificiales':'Play fireworks';
   const heading=document.createElement('h1');
   heading.className='fest-heading';
   const button=document.createElement('button');
   button.type='button';
   button.className='fest-trigger';
-  const image=wordmark(event);
+  const image=new Image(1200,600);
+  image.className='fest-title-art';
+  image.alt='Life after the bell.';
+  image.src=event.headline;
   image.fetchPriority='high';
   const text=document.createElement('span');
   text.className='fest-wish';
@@ -63,8 +70,11 @@ function showTitle(banner,event,play){
   replay.innerHTML='<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="./assets/icons.svg#PartyPopper"/></svg>';
   text.append(replay);
   button.title=label;
-  button.setAttribute('aria-label','HC Club · '+text.textContent+' · '+label);
-  button.append(image,text);
+  button.setAttribute('aria-label',image.alt+' · '+text.textContent+' · '+label);
+  const lettering=document.createElement('span');
+  lettering.className='fest-lettering';
+  lettering.append(image);
+  button.append(lettering,text);
   heading.append(button);
   const canvas=document.createElement('canvas');
   canvas.className='fest-sky';
@@ -174,7 +184,7 @@ function skyShow(canvas,logo,banner){
       :signed?[[.56,.33,.26],[.87,.54,.30],[.71,.19,.14],[.965,.18,.13]]
       :[[.57,.205,.172],[.895,.22,.15],[.432,.125,.088],[.686,.12,.09]];
     const box=logo.getBoundingClientRect(), field=canvas.getBoundingClientRect();
-    const sx=box.left-field.left+box.width*.662,sy=box.top-field.top+box.height*.171;
+    const sx=box.left-field.left+box.width*.246,sy=box.top-field.top+box.height*.139;
     const time=ms/1000;
     const scale=phone?w:Math.min(h,w*.5);
     ctx.lineCap='round';

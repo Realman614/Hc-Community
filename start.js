@@ -31,7 +31,7 @@
       const timer = setTimeout(() => offerRetry(loaded
         ? 'Connecting to your account is taking longer than usual. You can wait or try again.'
         : 'HC Club is still downloading. You can wait or try again.'), 12000);
-      import('./modules/app.js?v=ram1').then(() => { loaded = true; }).catch(error => {
+      import('./modules/app.js?v=bell2').then(() => { loaded = true; }).catch(error => {
         clearTimeout(timer);
         console.error(error);
         offerRetry('HC Club couldn’t start. Check your connection and try again.');
