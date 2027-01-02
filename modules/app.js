@@ -1,4 +1,4 @@
-import {refreshFestival} from './festival.js?v=starlight3';
+import {refreshFestival} from './festival.js?v=goldbell4';
 import {directoryId} from './catalog.js';
 import {$,root,modal,state,count,unread,h,action,actions,forms,inputs,go,get,sync,applyPrefs,toast,failure,close} from './core.js';
 import {shell,discover} from './campus.js';

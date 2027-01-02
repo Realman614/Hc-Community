@@ -53,14 +53,30 @@ function showTitle(banner,event,play){
   const button=document.createElement('button');
   button.type='button';
   button.className='fest-trigger';
-  button.textContent=wish+'!';
+  const name=banner.classList.contains('dusk') ? title.querySelector('em')?.textContent.replace(/\.$/,'') : '';
+  button.textContent=wish+(name?', '+name:'')+'!';
   button.title=label;
   button.setAttribute('aria-label',button.textContent+' · '+label);
   const star=document.createElement('span');
   star.className='fest-star';
   star.setAttribute('aria-hidden','true');
   button.prepend(star);
-  title.before(button);
+  // Keep the original heading accessible until the replacement has loaded.
+  const artTitle=document.createElement('h1');
+  artTitle.className='fest-heading';
+  artTitle.hidden=true;
+  const art=new Image(1240,620);
+  art.className='fest-title-art';
+  art.alt='Life after the bell.';
+  art.fetchPriority='high';
+  artTitle.append(art);
+  title.before(button,artTitle);
+  art.onload=()=>{
+    if(!artTitle.isConnected)return;
+    title.hidden=true;
+    artTitle.hidden=false;
+  };
+  art.src='./assets/golden-bell.webp';
   const canvas=document.createElement('canvas');
   canvas.className='fest-sky';
   canvas.setAttribute('aria-hidden','true');
@@ -78,6 +94,9 @@ function showTitle(banner,event,play){
     fireworks.cancel();
     canvas.remove();
     button.remove();
+    art.onload=null;
+    artTitle.remove();
+    title.hidden=false;
     if(date)date.textContent=new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long'});
     banner.classList.remove('celebrating');
   }

@@ -15,3 +15,21 @@
 @media(max-width:920px){.header-in .brand img.fest-logo{height:39px}}
 @media(max-width:760px){.header-in .brand img.fest-logo{height:36px}}
 @media(max-width:610px){.intro .fest-trigger{margin-bottom:14px}.hero .hero-actions{margin-top:24px}.dusk .fest-trigger{margin:8px 0}.dusk .fest-trigger::after{display:none}}
+/* The illustrated heading uses its own 2:1 canvas independently of the sheep logo. */
+.celebrating .fest-heading{margin:0;line-height:0;max-width:100%;width:clamp(338px,39vw,665px)}
+.fest-title-art{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 7px #060e3970)}
+.celebrating .fest-trigger{margin-bottom:9px;text-shadow:0 1px 4px #081230}
+.hero.celebrating .hero-actions{margin-top:24px}
+.dusk.celebrating .fest-heading{width:clamp(248px,26vw,399px);margin-bottom:20px}
+.dusk.celebrating .fest-trigger{font-size:clamp(14px,1.25vw,19px);letter-spacing:.02em;overflow-wrap:anywhere}
+.dusk.celebrating .fest-trigger::after{display:none}
+.dusk.celebrating{background-position:58% 36%}
+@media(max-width:940px){.hero .fest-heading{width:44vw}}
+@media(max-width:760px){.hero .fest-heading{width:47vw}}
+@media(max-width:610px){
+ .hero .fest-heading{width:min(87vw,385px)}
+ .dusk.celebrating .fest-heading{width:min(78vw,304px)}
+ .dusk.celebrating{background-image:linear-gradient(90deg,#111346e8,#11134285),url(./assets/campus.webp)}
+ .hero.celebrating .sky{mask-image:linear-gradient(#000 69%,transparent)}
+ .hero.celebrating .intro{padding-top:clamp(223px,61vw,313px)}
+}
